@@ -1,0 +1,940 @@
+{
+  "(From a checkout of the source, npm run fetch-ffmpeg fetches it.)": {
+    "where": [
+      "src/binaries.cjs:100"
+    ],
+    "context": [
+      "say.t('(From a checkout of the source, npm run fetch-ffmpeg fetches it.)'),"
+    ]
+  },
+  "{first}, {second}": {
+    "where": [
+      "src/plan.js:442"
+    ],
+    "context": [
+      "const joinParts = (parts) => parts.reduce((first, second) => planWords.t('{first}, {second}', { first, second }));"
+    ]
+  },
+  "{hours} hours": {
+    "where": [
+      "src/renderer/app.js:334"
+    ],
+    "context": [
+      "? t('{hours} hours', { hours: Kit.num(h, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })"
+    ]
+  },
+  "{input} is not a file or a folder.": {
+    "where": [
+      "src/engine.cjs:187"
+    ],
+    "context": [
+      "if (!st.isDirectory()) { missing.push({ input, top: true, message: say().t('{input} is not a file or a folder.', { input: nameOf(input) }) }); continue; }"
+    ]
+  },
+  "{input} was not found.": {
+    "where": [
+      "src/engine.cjs:177"
+    ],
+    "context": [
+      ": say().t('{input} was not found.', { input: nameOf(input) }) });"
+    ]
+  },
+  "{kinds} and more": {
+    "where": [
+      "src/renderer/app.js:301"
+    ],
+    "context": [
+      "kinds: info.passedOver.length > 4 ? t('{kinds} and more', { kinds }) : kinds,"
+    ]
+  },
+  "{n} already {format}|{n} already {format}": {
+    "where": [
+      "src/plan.js:454"
+    ],
+    "context": [
+      "if (counts.alreadyTarget) parts.push(planWords.tn(counts.alreadyTarget, '{n} already {format}', '{n} already {format}', { format: label }));"
+    ]
+  },
+  "{n} cannot be read|{n} cannot be read": {
+    "where": [
+      "src/plan.js:458"
+    ],
+    "context": [
+      "if (failed) parts.push(done ? planWords.tn(failed, '{n} could not be converted', '{n} could not be converted') : planWords.tn(failed, '{n} cannot be read', '{n} cannot be read'));"
+    ]
+  },
+  "{n} converted|{n} converted": {
+    "where": [
+      "src/plan.js:453"
+    ],
+    "context": [
+      "if (converted) parts.push(done ? planWords.tn(converted, '{n} converted', '{n} converted') : planWords.tn(converted, '{n} will be converted', '{n} will be converted'));"
+    ]
+  },
+  "{n} could not be converted|{n} could not be converted": {
+    "where": [
+      "src/plan.js:458"
+    ],
+    "context": [
+      "if (failed) parts.push(done ? planWords.tn(failed, '{n} could not be converted', '{n} could not be converted') : planWords.tn(failed, '{n} cannot be read', '{n} cannot be read'));"
+    ]
+  },
+  "{n} done before|{n} done before": {
+    "where": [
+      "src/plan.js:455"
+    ],
+    "context": [
+      "if (counts.outputExists) parts.push(planWords.tn(counts.outputExists, '{n} done before', '{n} done before'));"
+    ]
+  },
+  "{n} file cannot be written by this copy of ffmpeg: {names}.|{n} files cannot be written by this copy of ffmpeg: {names}.": {
+    "where": [
+      "src/main.cjs:293"
+    ],
+    "context": [
+      "return words.tn(n, '{n} file cannot be written by this copy of ffmpeg: {names}.', '{n} files cannot be written by this copy of ffmpeg: {names}.', { names });"
+    ]
+  },
+  "{n} file converted|{n} files converted": {
+    "where": [
+      "src/renderer/app.js:448"
+    ],
+    "context": [
+      ": tn(f.converted, '{n} file converted', '{n} files converted'));"
+    ]
+  },
+  "{n} file could not be read: {names}.|{n} files could not be read: {names}.": {
+    "where": [
+      "src/main.cjs:287"
+    ],
+    "context": [
+      "return words.tn(n, '{n} file could not be read: {names}.', '{n} files could not be read: {names}.', { names });"
+    ]
+  },
+  "{n} file done before, so left as it is: {names}.|{n} files done before, so left as they are: {names}.": {
+    "where": [
+      "src/main.cjs:285"
+    ],
+    "context": [
+      "return words.tn(n, '{n} file done before, so left as it is: {names}.', '{n} files done before, so left as they are: {names}.', { names });"
+    ]
+  },
+  "{n} file has no sound in it: {names}.|{n} files have no sound in them: {names}.": {
+    "where": [
+      "src/main.cjs:289"
+    ],
+    "context": [
+      "return words.tn(n, '{n} file has no sound in it: {names}.', '{n} files have no sound in them: {names}.', { names });"
+    ]
+  },
+  "{n} file is copy protected: {names}.|{n} files are copy protected: {names}.": {
+    "where": [
+      "src/main.cjs:291"
+    ],
+    "context": [
+      "return words.tn(n, '{n} file is copy protected: {names}.', '{n} files are copy protected: {names}.', { names });"
+    ]
+  },
+  "{n} file left as it is: {names}.|{n} files left as they are: {names}.": {
+    "where": [
+      "src/main.cjs:295"
+    ],
+    "context": [
+      "return words.tn(n, '{n} file left as it is: {names}.', '{n} files left as they are: {names}.', { names });"
+    ]
+  },
+  "{n} file: {parts}.|{n} files: {parts}.": {
+    "where": [
+      "src/plan.js:461"
+    ],
+    "context": [
+      "else text = planWords.tn(sound, '{n} file: {parts}.', '{n} files: {parts}.', { parts: parts.length ? joinParts(parts) : planWords.t('nothing to do') });"
+    ]
+  },
+  "{n} hour|{n} hours": {
+    "where": [
+      "src/renderer/app.js:335"
+    ],
+    "context": [
+      ": tn(Math.round(h), '{n} hour', '{n} hours');"
+    ]
+  },
+  "{n} other file passed over, not sound: {kinds}.|{n} other files passed over, not sound: {kinds}.": {
+    "where": [
+      "src/renderer/app.js:300"
+    ],
+    "context": [
+      "lines.push(tn(total, '{n} other file passed over, not sound: {kinds}.', '{n} other files passed over, not sound: {kinds}.', {"
+    ]
+  },
+  "{n} other file passed over.|{n} other files passed over.": {
+    "where": [
+      "src/plan.js:462"
+    ],
+    "context": [
+      "if (counts.passedOver) text += ' ' + planWords.tn(counts.passedOver, '{n} other file passed over.', '{n} other files passed over.');"
+    ]
+  },
+  "{n} sound file, {time} to convert|{n} sound files, {time} to convert": {
+    "where": [
+      "src/renderer/app.js:319"
+    ],
+    "context": [
+      "? tn(info.sounds, '{n} sound file, {time} to convert', '{n} sound files, {time} to convert', { time: duration(info.totalDurationSec) })"
+    ]
+  },
+  "{n} sound file|{n} sound files": {
+    "where": [
+      "src/renderer/app.js:320"
+    ],
+    "context": [
+      ": tn(info.sounds, '{n} sound file', '{n} sound files'),"
+    ]
+  },
+  "{n} will be converted|{n} will be converted": {
+    "where": [
+      "src/plan.js:453"
+    ],
+    "context": [
+      "if (converted) parts.push(done ? planWords.tn(converted, '{n} converted', '{n} converted') : planWords.tn(converted, '{n} will be converted', '{n} will be converted'));"
+    ]
+  },
+  "{n} with no ending": {
+    "where": [
+      "src/renderer/app.js:299"
+    ],
+    "context": [
+      "const kinds = info.passedOver.slice(0, 4).map((p) => (p.ext && p.ext !== '(no extension)' ? `${Kit.num(p.count)} .${p.ext}` : t('{n} with no ending', { n: Kit.num(p.count) }))).join(', ');"
+    ]
+  },
+  "{name} becomes {output}.": {
+    "where": [
+      "src/plan.js:423"
+    ],
+    "context": [
+      "item.message = planWords.t('{name} becomes {output}.', { name: e.name, output: baseOf(out) });"
+    ]
+  },
+  "{name} came out the wrong length, so the result was thrown away.": {
+    "where": [
+      "src/engine.cjs:490"
+    ],
+    "context": [
+      "throw fail('short-output', say().t('{name} came out the wrong length, so the result was thrown away.', { name: entry.name }));"
+    ]
+  },
+  "{name} cannot be read: {reason}": {
+    "where": [
+      "src/engine.cjs:176",
+      "src/engine.cjs:195",
+      "src/engine.cjs:477"
+    ],
+    "context": [
+      "? say().t('{name} cannot be read: {reason}', { name: nameOf(input), reason: whyUnreadable(err) })",
+      "missing.push({ input: dir, message: say().t('{name} cannot be read: {reason}', { name: nameOf(dir), reason: whyUnreadable(err) }) });",
+      "if (rcode) throw fail('unreadable', say().t('{name} cannot be read: {reason}', { name: entry.name, reason: whyUnreadable({ code: rcode }) }));"
+    ]
+  },
+  "{name} cannot be written: {reason}": {
+    "where": [
+      "src/engine.cjs:455"
+    ],
+    "context": [
+      "const unwritable = (err) => fail('write-failed', say().t('{name} cannot be written: {reason}', { name: outName, reason: whyUnwritable(err) }));"
+    ]
+  },
+  "{name} could not be converted: {reason}": {
+    "where": [
+      "src/engine.cjs:479"
+    ],
+    "context": [
+      "? say().t('{name} could not be converted: {reason}', { name: entry.name, reason: firstLine(r.stderr) })"
+    ]
+  },
+  "{name} could not be converted.": {
+    "where": [
+      "src/engine.cjs:480"
+    ],
+    "context": [
+      ": say().t('{name} could not be converted.', { name: entry.name }));"
+    ]
+  },
+  "{name} has no sound in it.": {
+    "where": [
+      "src/plan.js:267"
+    ],
+    "context": [
+      "if (probe.reason === 'no-sound') return { reason: 'no-sound', message: planWords.t('{name} has no sound in it.', { name }) };"
+    ]
+  },
+  "{name} is already {format}, left as it is.": {
+    "where": [
+      "src/plan.js:378"
+    ],
+    "context": [
+      "item.message = planWords.t('{name} is already {format}, left as it is.', { name: e.name, format: f.label });"
+    ]
+  },
+  "{name} is copy protected, so it cannot be read.": {
+    "where": [
+      "src/plan.js:266"
+    ],
+    "context": [
+      "if (probe.reason === 'protected') return { reason: 'protected', message: planWords.t('{name} is copy protected, so it cannot be read.', { name }) };"
+    ]
+  },
+  "{name} is no longer in the plan.": {
+    "where": [
+      "src/engine.cjs:552"
+    ],
+    "context": [
+      "if (!entry) throw fail('unreadable', say().t('{name} is no longer in the plan.', { name: base }));"
+    ]
+  },
+  "{name} is not a sound file, so it was passed over.": {
+    "where": [
+      "src/plan.js:351"
+    ],
+    "context": [
+      "item.message = planWords.t('{name} is not a sound file, so it was passed over.', { name: e.name });"
+    ]
+  },
+  "{name} not found, bundled or on PATH.": {
+    "where": [
+      "src/binaries.cjs:91"
+    ],
+    "context": [
+      "say.t('{name} not found, bundled or on PATH.', { name }),"
+    ]
+  },
+  "{names} and more": {
+    "where": [
+      "src/main.cjs:278"
+    ],
+    "context": [
+      "return names.length > n ? words.t('{names} and more', { names: shown }) : shown;"
+    ]
+  },
+  "{output} appeared while converting, so it was left alone.": {
+    "where": [
+      "src/engine.cjs:365",
+      "src/engine.cjs:368"
+    ],
+    "context": [
+      "if (err.code === 'EEXIST') throw fail('output-exists', say().t('{output} appeared while converting, so it was left alone.', { output: path.basename(out) }));",
+      "if (fs.existsSync(out)) throw fail('output-exists', say().t('{output} appeared while converting, so it was left alone.', { output: path.basename(out) }));"
+    ]
+  },
+  "{output} is already there, so {name} was not converted again.": {
+    "where": [
+      "src/engine.cjs:557",
+      "src/plan.js:415"
+    ],
+    "context": [
+      "onEvent({ type: 'file-skipped', index: item.index, input: item.input, reason: 'output-exists', message: say().t('{output} is already there, so {name} was not converted again.', { output: path.basename(item.output), name:",
+      "item.message = planWords.t('{output} is already there, so {name} was not converted again.', { output: baseOf(out), name: e.name });"
+    ]
+  },
+  "{output} is one of the files being read, so it was left alone.": {
+    "where": [
+      "src/engine.cjs:554"
+    ],
+    "context": [
+      "if (inputs.has(path.resolve(item.output).toLowerCase())) throw fail('write-failed', say().t('{output} is one of the files being read, so it was left alone.', { output: path.basename(item.output) }));"
+    ]
+  },
+  "a file is in the way": {
+    "where": [
+      "src/engine.cjs:56"
+    ],
+    "context": [
+      "if (code === 'EEXIST') return say().t('a file is in the way');"
+    ]
+  },
+  "An open format. Not every phone or car stereo plays it.": {
+    "where": [
+      "src/renderer/app.js:228"
+    ],
+    "context": [
+      "ogg: t('An open format. Not every phone or car stereo plays it.'),"
+    ]
+  },
+  "And {n} more that could not be converted.": {
+    "where": [
+      "src/renderer/app.js:465"
+    ],
+    "context": [
+      "if (f.moreFailures) lines.push(t('And {n} more that could not be converted.', { n: Kit.num(f.moreFailures) }));"
+    ]
+  },
+  "another program has it open": {
+    "where": [
+      "src/engine.cjs:37",
+      "src/engine.cjs:54"
+    ],
+    "context": [
+      "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program has it open');",
+      "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program has it open');"
+    ]
+  },
+  "Beside each original": {
+    "where": [
+      "src/renderer/app.js:263"
+    ],
+    "context": [
+      "placePick = Kit.segmented(el('place'), [['new', t('In a new folder')], ['beside', t('Beside each original')]], {"
+    ]
+  },
+  "Best": {
+    "where": [
+      "src/main.cjs:304"
+    ],
+    "context": [
+      "default: return { label: words.t('Best'), hint: words.t('Best: keeps stereo, 256 to 320 kbps.') };"
+    ]
+  },
+  "Best: keeps stereo, 256 to 320 kbps.": {
+    "where": [
+      "src/main.cjs:304"
+    ],
+    "context": [
+      "default: return { label: words.t('Best'), hint: words.t('Best: keeps stereo, 256 to 320 kbps.') };"
+    ]
+  },
+  "Convert the ones that are already {format} too": {
+    "where": [
+      "src/renderer/app.js:291"
+    ],
+    "context": [
+      "el('again-label').textContent = t('Convert the ones that are already {format} too', { format: label });"
+    ]
+  },
+  "Convert to": {
+    "where": [
+      "src/renderer/app.js:233",
+      "src/renderer/index.html:44"
+    ],
+    "context": [
+      "const SIDE_TABS = [['format', t('Convert to')], ['place', t('Where they go')]];",
+      "<label class=\"panel-label\" data-t>Convert to</label>"
+    ]
+  },
+  "Converting": {
+    "where": [
+      "src/renderer/app.js:371",
+      "src/renderer/app.js:381"
+    ],
+    "context": [
+      "run.working({ what: t('Converting'), count: percent(0), fraction: 0 });",
+      "what: current ? t('Converting {n} of {total}', { n: Kit.num(current.ordinal), total: Kit.num(current.total) }) : t('Converting'),"
+    ]
+  },
+  "Converting {n} of {total}": {
+    "where": [
+      "src/renderer/app.js:381"
+    ],
+    "context": [
+      "what: current ? t('Converting {n} of {total}', { n: Kit.num(current.ordinal), total: Kit.num(current.total) }) : t('Converting'),"
+    ]
+  },
+  "Drop sound files or a folder": {
+    "where": [
+      "src/renderer/app.js:103",
+      "src/renderer/app.js:217",
+      "src/renderer/app.js:396"
+    ],
+    "context": [
+      "say: t('Drop sound files or a folder'),",
+      "veil.say(t('Drop sound files or a folder'));",
+      "veil.say(t('Drop sound files or a folder'));"
+    ]
+  },
+  "Drop sound files or a folder here": {
+    "where": [
+      "src/renderer/app.js:69"
+    ],
+    "context": [
+      "say: t('Drop sound files or a folder here'),"
+    ]
+  },
+  "Each copy goes in the same folder as the file it came from. Nothing is overwritten.": {
+    "where": [
+      "src/renderer/app.js:287"
+    ],
+    "context": [
+      "? t('Each copy goes in the same folder as the file it came from. Nothing is overwritten.')"
+    ]
+  },
+  "Everything": {
+    "where": [
+      "src/main.cjs:480"
+    ],
+    "context": [
+      "filters: [{ name: words.t('Sound and video'), extensions: soundTypes }, { name: words.t('Everything'), extensions: ['*'] }],"
+    ]
+  },
+  "In a new folder": {
+    "where": [
+      "src/renderer/app.js:263"
+    ],
+    "context": [
+      "placePick = Kit.segmented(el('place'), [['new', t('In a new folder')], ['beside', t('Beside each original')]], {"
+    ]
+  },
+  "Install it with your package manager, for example:": {
+    "where": [
+      "src/binaries.cjs:92"
+    ],
+    "context": [
+      "say.t('Install it with your package manager, for example:'),"
+    ]
+  },
+  "Installing Just MP3 again from ponderdev.com puts it back.": {
+    "where": [
+      "src/binaries.cjs:99"
+    ],
+    "context": [
+      "say.t('Installing Just MP3 again from ponderdev.com puts it back.'),"
+    ]
+  },
+  "Into a new folder beside what you chose: {folders}. The folders inside are kept as they are.": {
+    "where": [
+      "src/renderer/app.js:289"
+    ],
+    "context": [
+      "? t('Into a new folder beside what you chose: {folders}. The folders inside are kept as they are.', { folders: info.folders.join(', ') })"
+    ]
+  },
+  "Into a new folder beside what you chose.": {
+    "where": [
+      "src/renderer/app.js:290"
+    ],
+    "context": [
+      ": t('Into a new folder beside what you chose.'));"
+    ]
+  },
+  "it could not be opened": {
+    "where": [
+      "src/engine.cjs:43"
+    ],
+    "context": [
+      "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
+    ]
+  },
+  "it could not be opened ({code})": {
+    "where": [
+      "src/engine.cjs:43"
+    ],
+    "context": [
+      "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
+    ]
+  },
+  "it could not be written": {
+    "where": [
+      "src/engine.cjs:58"
+    ],
+    "context": [
+      "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
+    ]
+  },
+  "it could not be written ({code})": {
+    "where": [
+      "src/engine.cjs:58"
+    ],
+    "context": [
+      "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
+    ]
+  },
+  "it holds no readable sound": {
+    "where": [
+      "src/engine.cjs:236"
+    ],
+    "context": [
+      "return { ok: false, reason: 'unreadable', message: say().t('it holds no readable sound') };"
+    ]
+  },
+  "it is a folder, not a file": {
+    "where": [
+      "src/engine.cjs:40"
+    ],
+    "context": [
+      "if (code === 'EISDIR') return say().t('it is a folder, not a file');"
+    ]
+  },
+  "it went away while it was being read": {
+    "where": [
+      "src/engine.cjs:38"
+    ],
+    "context": [
+      "if (code === 'ENOENT') return say().t('it went away while it was being read');"
+    ]
+  },
+  "Just MP3's own copy of {name} is missing, so it cannot work on anything.": {
+    "where": [
+      "src/binaries.cjs:98"
+    ],
+    "context": [
+      "say.t(\"Just MP3's own copy of {name} is missing, so it cannot work on anything.\", { name }),"
+    ]
+  },
+  "Keeps every bit of the sound, so the files are large.": {
+    "where": [
+      "src/renderer/app.js:226"
+    ],
+    "context": [
+      "flac: t('Keeps every bit of the sound, so the files are large.'),"
+    ]
+  },
+  "Looking at the files": {
+    "where": [
+      "src/renderer/app.js:192",
+      "src/renderer/app.js:194"
+    ],
+    "context": [
+      "run.working({ what: t('Looking at the files'), unknown: true });",
+      "run.working({ what: t('Looking at the files'), count: t('{done} of {total}', { done: Kit.num(done), total: Kit.num(total) }), fraction: total ? done / total : null });"
+    ]
+  },
+  "Looking at what is there…": {
+    "where": [
+      "src/renderer/app.js:190"
+    ],
+    "context": [
+      "facts: t('Looking at what is there…'),"
+    ]
+  },
+  "Modified dates kept. Created dates cannot be kept on this system.": {
+    "where": [
+      "src/engine.cjs:619"
+    ],
+    "context": [
+      ": say().t('Modified dates kept. Created dates cannot be kept on this system.');"
+    ]
+  },
+  "Modified dates kept. Created dates kept on some.": {
+    "where": [
+      "src/engine.cjs:618"
+    ],
+    "context": [
+      "? say().t('Modified dates kept. Created dates kept on some.')"
+    ]
+  },
+  "Modified dates kept. Created dates kept.": {
+    "where": [
+      "src/engine.cjs:621"
+    ],
+    "context": [
+      "return say().t('Modified dates kept. Created dates kept.');"
+    ]
+  },
+  "Music": {
+    "where": [
+      "src/main.cjs:303"
+    ],
+    "context": [
+      "case 'music': return { label: words.t('Music'), hint: words.t('Music: keeps stereo, about 160 to 192 kbps.') };"
+    ]
+  },
+  "Music: keeps stereo, about 160 to 192 kbps.": {
+    "where": [
+      "src/main.cjs:303"
+    ],
+    "context": [
+      "case 'music': return { label: words.t('Music'), hint: words.t('Music: keeps stereo, about 160 to 192 kbps.') };"
+    ]
+  },
+  "No sound files found.": {
+    "where": [
+      "src/plan.js:460"
+    ],
+    "context": [
+      "if (sound === 0) text = counts.passedOver ? planWords.t('No sound files found.') : planWords.t('Nothing to convert.');"
+    ]
+  },
+  "Nothing has been chosen yet.": {
+    "where": [
+      "src/main.cjs:353"
+    ],
+    "context": [
+      "if (!looked) throw new Error(words.t('Nothing has been chosen yet.'));"
+    ]
+  },
+  "Nothing to convert.": {
+    "where": [
+      "src/plan.js:460"
+    ],
+    "context": [
+      "if (sound === 0) text = counts.passedOver ? planWords.t('No sound files found.') : planWords.t('Nothing to convert.');"
+    ]
+  },
+  "nothing to do": {
+    "where": [
+      "src/plan.js:461"
+    ],
+    "context": [
+      "else text = planWords.tn(sound, '{n} file: {parts}.', '{n} files: {parts}.', { parts: parts.length ? joinParts(parts) : planWords.t('nothing to do') });"
+    ]
+  },
+  "Nothing was chosen.": {
+    "where": [
+      "src/main.cjs:507"
+    ],
+    "context": [
+      "if (!list.length) return { mode: 'nothing', message: words.t('Nothing was chosen.') };"
+    ]
+  },
+  "Nothing was converted": {
+    "where": [
+      "src/renderer/app.js:445"
+    ],
+    "context": [
+      "? t('Nothing was converted')"
+    ]
+  },
+  "Partly done: {n} file converted|Partly done: {n} files converted": {
+    "where": [
+      "src/renderer/app.js:447"
+    ],
+    "context": [
+      "? tn(f.converted, 'Partly done: {n} file converted', 'Partly done: {n} files converted')"
+    ]
+  },
+  "Plays on everything.": {
+    "where": [
+      "src/renderer/app.js:224"
+    ],
+    "context": [
+      "mp3: t('Plays on everything.'),"
+    ]
+  },
+  "Show me the first file": {
+    "where": [
+      "src/renderer/app.js:458"
+    ],
+    "context": [
+      "revealLabel: f.besideOriginals ? t('Show me the first file') : t('Show me the folder'),"
+    ]
+  },
+  "Size went from {from} to {to}.": {
+    "where": [
+      "src/renderer/app.js:449"
+    ],
+    "context": [
+      "const sizes = f.converted ? t('Size went from {from} to {to}.', { from: humanSize(f.bytesIn), to: humanSize(f.bytesOut) }) : '';"
+    ]
+  },
+  "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": {
+    "where": [
+      "src/renderer/app.js:225"
+    ],
+    "context": [
+      "m4a: t('Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.'),"
+    ]
+  },
+  "something that is not a folder is in the way": {
+    "where": [
+      "src/engine.cjs:39",
+      "src/engine.cjs:53"
+    ],
+    "context": [
+      "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');",
+      "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');"
+    ]
+  },
+  "Sound and video": {
+    "where": [
+      "src/main.cjs:480"
+    ],
+    "context": [
+      "filters: [{ name: words.t('Sound and video'), extensions: soundTypes }, { name: words.t('Everything'), extensions: ['*'] }],"
+    ]
+  },
+  "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
+    "where": [
+      "src/renderer/app.js:426"
+    ],
+    "context": [
+      "? tn(finished.converted, 'Stopped. The {n} file finished before that is kept. Nothing half made was left behind.', 'Stopped. The {n} files finished before that are kept. Nothing half made was left behind.')"
+    ]
+  },
+  "that place is read only": {
+    "where": [
+      "src/engine.cjs:52"
+    ],
+    "context": [
+      "if (code === 'EROFS') return say().t('that place is read only');"
+    ]
+  },
+  "the disk could not be read": {
+    "where": [
+      "src/engine.cjs:41"
+    ],
+    "context": [
+      "if (code === 'EIO') return say().t('the disk could not be read');"
+    ]
+  },
+  "the disk is full": {
+    "where": [
+      "src/engine.cjs:50"
+    ],
+    "context": [
+      "if (code === 'ENOSPC') return say().t('the disk is full');"
+    ]
+  },
+  "the disk space you are allowed is used up": {
+    "where": [
+      "src/engine.cjs:51"
+    ],
+    "context": [
+      "if (code === 'EDQUOT') return say().t('the disk space you are allowed is used up');"
+    ]
+  },
+  "the folder went away while it was being written": {
+    "where": [
+      "src/engine.cjs:57"
+    ],
+    "context": [
+      "if (code === 'ENOENT') return say().t('the folder went away while it was being written');"
+    ]
+  },
+  "the name is too long for this disk": {
+    "where": [
+      "src/engine.cjs:42",
+      "src/engine.cjs:55"
+    ],
+    "context": [
+      "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');",
+      "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');"
+    ]
+  },
+  "There is nothing to convert.": {
+    "where": [
+      "src/main.cjs:544"
+    ],
+    "context": [
+      "if (!planned.counts.convert) throw new Error(words.t('There is nothing to convert.'));"
+    ]
+  },
+  "This copy of ffmpeg cannot write {format}, so {name} was not converted.": {
+    "where": [
+      "src/plan.js:371"
+    ],
+    "context": [
+      "item.message = planWords.t('This copy of ffmpeg cannot write {format}, so {name} was not converted.', { format: f.label, name: e.name });"
+    ]
+  },
+  "This copy of ffmpeg cannot write it": {
+    "where": [
+      "src/renderer/app.js:255"
+    ],
+    "context": [
+      "if (!can) button.title = t('This copy of ffmpeg cannot write it');"
+    ]
+  },
+  "This ffmpeg has no {encoder}, so it cannot write {format}.": {
+    "where": [
+      "src/engine.cjs:120"
+    ],
+    "context": [
+      "if (!caps[fmt]) caps.notes.push(say().t('This ffmpeg has no {encoder}, so it cannot write {format}.', { encoder: enc, format: plan.FORMATS[fmt].label }));"
+    ]
+  },
+  "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": {
+    "where": [
+      "src/renderer/app.js:67"
+    ],
+    "context": [
+      "line: t('Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.'),"
+    ]
+  },
+  "Uncompressed and large. Plays anywhere, but holds few tags.": {
+    "where": [
+      "src/renderer/app.js:227"
+    ],
+    "context": [
+      "wav: t('Uncompressed and large. Plays anywhere, but holds few tags.'),"
+    ]
+  },
+  "Voice": {
+    "where": [
+      "src/main.cjs:302"
+    ],
+    "context": [
+      "case 'voice': return { label: words.t('Voice'), hint: words.t('Voice: small and mono, 64 kbps.') };"
+    ]
+  },
+  "Voice memos, call recordings, WAV, M4A, AMR, WMA, FLAC and the sound from video, one at a time or a whole folder. They are only ever read; the copies are new files.": {
+    "where": [
+      "src/renderer/app.js:71"
+    ],
+    "context": [
+      "takes: t('Voice memos, call recordings, WAV, M4A, AMR, WMA, FLAC and the sound from video, one at a time or a whole folder. They are only ever read; the copies are new files.'),"
+    ]
+  },
+  "Voice: small and mono, 64 kbps.": {
+    "where": [
+      "src/main.cjs:302"
+    ],
+    "context": [
+      "case 'voice': return { label: words.t('Voice'), hint: words.t('Voice: small and mono, 64 kbps.') };"
+    ]
+  },
+  "Where they go": {
+    "where": [
+      "src/renderer/app.js:233",
+      "src/renderer/index.html:56"
+    ],
+    "context": [
+      "const SIDE_TABS = [['format', t('Convert to')], ['place', t('Where they go')]];",
+      "<label class=\"panel-label\" data-t>Where they go</label>"
+    ]
+  },
+  "Which folder to convert (the folders inside it come too)": {
+    "where": [
+      "src/main.cjs:489"
+    ],
+    "context": [
+      "title: words.t('Which folder to convert (the folders inside it come too)'),"
+    ]
+  },
+  "Which sound files to convert (several at once is fine)": {
+    "where": [
+      "src/main.cjs:471"
+    ],
+    "context": [
+      "title: words.t('Which sound files to convert (several at once is fine)'),"
+    ]
+  },
+  "Written beside the originals.": {
+    "where": [
+      "src/renderer/app.js:451"
+    ],
+    "context": [
+      "? t('Written beside the originals.')"
+    ]
+  },
+  "Written to {folders}": {
+    "where": [
+      "src/renderer/app.js:452"
+    ],
+    "context": [
+      ": (f.outputRoots.length ? t('Written to {folders}', { folders: f.outputRoots.join(', ') }) : '');"
+    ]
+  },
+  "you do not have permission to read it": {
+    "where": [
+      "src/engine.cjs:36"
+    ],
+    "context": [
+      "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to read it');"
+    ]
+  },
+  "you do not have permission to write there": {
+    "where": [
+      "src/engine.cjs:49"
+    ],
+    "context": [
+      "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to write there');"
+    ]
+  }
+}

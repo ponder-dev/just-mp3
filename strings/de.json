@@ -1,0 +1,188 @@
+{
+  "_about": {
+    "language": "German",
+    "machine": true,
+    "date": "2026-12-17",
+    "run": 84,
+    "glossary": 2,
+    "note": "Machine translated, checked back by a second reading. Corrections welcome.",
+    "reused": 13
+  },
+  "(From a checkout of the source, npm run fetch-ffmpeg fetches it.)": "(In einem Checkout des Quellcodes holt npm run fetch-ffmpeg das Programm.)",
+  "{first}, {second}": "{first}, {second}",
+  "{hours} hours": "{hours} Stunden",
+  "{input} is not a file or a folder.": "{input} ist weder eine Datei noch ein Ordner.",
+  "{input} was not found.": "{input} wurde nicht gefunden.",
+  "{kinds} and more": "{kinds} und weitere",
+  "{n} already {format}|{n} already {format}": {
+    "one": "{n} bereits {format}",
+    "other": "{n} bereits {format}"
+  },
+  "{n} cannot be read|{n} cannot be read": {
+    "one": "{n} nicht lesbar",
+    "other": "{n} nicht lesbar"
+  },
+  "{n} converted|{n} converted": {
+    "one": "{n} umgewandelt",
+    "other": "{n} umgewandelt"
+  },
+  "{n} could not be converted|{n} could not be converted": {
+    "one": "{n} konnte nicht umgewandelt werden",
+    "other": "{n} konnten nicht umgewandelt werden"
+  },
+  "{n} done before|{n} done before": {
+    "one": "{n} schon früher erledigt",
+    "other": "{n} schon früher erledigt"
+  },
+  "{n} file cannot be written by this copy of ffmpeg: {names}.|{n} files cannot be written by this copy of ffmpeg: {names}.": {
+    "one": "{n} Datei kann mit dieser ffmpeg-Version nicht geschrieben werden: {names}.",
+    "other": "{n} Dateien können mit dieser ffmpeg-Version nicht geschrieben werden: {names}."
+  },
+  "{n} file converted|{n} files converted": {
+    "one": "{n} Datei umgewandelt",
+    "other": "{n} Dateien umgewandelt"
+  },
+  "{n} file could not be read: {names}.|{n} files could not be read: {names}.": {
+    "one": "{n} Datei konnte nicht gelesen werden: {names}.",
+    "other": "{n} Dateien konnten nicht gelesen werden: {names}."
+  },
+  "{n} file done before, so left as it is: {names}.|{n} files done before, so left as they are: {names}.": {
+    "one": "{n} Datei schon früher erledigt, daher unverändert: {names}.",
+    "other": "{n} Dateien schon früher erledigt, daher unverändert: {names}."
+  },
+  "{n} file has no sound in it: {names}.|{n} files have no sound in them: {names}.": {
+    "one": "{n} Datei enthält keinen Ton: {names}.",
+    "other": "{n} Dateien enthalten keinen Ton: {names}."
+  },
+  "{n} file is copy protected: {names}.|{n} files are copy protected: {names}.": {
+    "one": "{n} Datei ist kopiergeschützt: {names}.",
+    "other": "{n} Dateien sind kopiergeschützt: {names}."
+  },
+  "{n} file left as it is: {names}.|{n} files left as they are: {names}.": {
+    "one": "{n} Datei unverändert gelassen: {names}.",
+    "other": "{n} Dateien unverändert gelassen: {names}."
+  },
+  "{n} file: {parts}.|{n} files: {parts}.": {
+    "one": "{n} Datei: {parts}.",
+    "other": "{n} Dateien: {parts}."
+  },
+  "{n} hour|{n} hours": {
+    "one": "{n} Stunde",
+    "other": "{n} Stunden"
+  },
+  "{n} other file passed over, not sound: {kinds}.|{n} other files passed over, not sound: {kinds}.": {
+    "one": "{n} weitere Datei übersprungen, kein Ton: {kinds}.",
+    "other": "{n} weitere Dateien übersprungen, kein Ton: {kinds}."
+  },
+  "{n} other file passed over.|{n} other files passed over.": {
+    "one": "{n} weitere Datei übersprungen.",
+    "other": "{n} weitere Dateien übersprungen."
+  },
+  "{n} sound file, {time} to convert|{n} sound files, {time} to convert": {
+    "one": "{n} Audiodatei, {time} umzuwandeln",
+    "other": "{n} Audiodateien, {time} umzuwandeln"
+  },
+  "{n} sound file|{n} sound files": {
+    "one": "{n} Audiodatei",
+    "other": "{n} Audiodateien"
+  },
+  "{n} will be converted|{n} will be converted": {
+    "one": "{n} wird umgewandelt",
+    "other": "{n} werden umgewandelt"
+  },
+  "{n} with no ending": "{n} ohne Endung",
+  "{name} becomes {output}.": "{name} wird zu {output}.",
+  "{name} came out the wrong length, so the result was thrown away.": "{name} hatte die falsche Länge, daher wurde das Ergebnis verworfen.",
+  "{name} cannot be read: {reason}": "{name} kann nicht gelesen werden: {reason}",
+  "{name} cannot be written: {reason}": "{name} kann nicht geschrieben werden: {reason}",
+  "{name} could not be converted: {reason}": "{name} konnte nicht umgewandelt werden: {reason}",
+  "{name} could not be converted.": "{name} konnte nicht umgewandelt werden.",
+  "{name} has no sound in it.": "{name} enthält keinen Ton.",
+  "{name} is already {format}, left as it is.": "{name} ist bereits {format} und bleibt unverändert.",
+  "{name} is copy protected, so it cannot be read.": "{name} ist kopiergeschützt und kann daher nicht gelesen werden.",
+  "{name} is no longer in the plan.": "{name} ist nicht mehr im Plan.",
+  "{name} is not a sound file, so it was passed over.": "{name} ist keine Audiodatei und wurde daher übersprungen.",
+  "{name} not found, bundled or on PATH.": "{name} nicht gefunden, weder mitgeliefert noch im PATH.",
+  "{names} and more": "{names} und weitere",
+  "{output} appeared while converting, so it was left alone.": "{output} ist während der Umwandlung entstanden und wurde daher nicht angetastet.",
+  "{output} is already there, so {name} was not converted again.": "{output} ist schon vorhanden, daher wurde {name} nicht erneut umgewandelt.",
+  "{output} is one of the files being read, so it was left alone.": "{output} gehört zu den gelesenen Dateien und wurde daher nicht angetastet.",
+  "a file is in the way": "eine Datei ist im Weg",
+  "An open format. Not every phone or car stereo plays it.": "Ein offenes Format. Nicht jedes Handy oder Autoradio spielt es ab.",
+  "And {n} more that could not be converted.": "Und {n} weitere, die nicht umgewandelt werden konnten.",
+  "another program has it open": "ein anderes Programm greift gerade darauf zu",
+  "Beside each original": "Neben jedem Original",
+  "Best": "Beste",
+  "Best: keeps stereo, 256 to 320 kbps.": "Beste: behält Stereo, 256 bis 320 kbit/s.",
+  "Convert the ones that are already {format} too": "Auch Dateien umwandeln, die bereits {format} sind",
+  "Convert to": "Konvertieren in",
+  "Converting": "Wird umgewandelt",
+  "Converting {n} of {total}": "Wird umgewandelt: {n} von {total}",
+  "Drop sound files or a folder": "Audiodateien oder Ordner ablegen",
+  "Drop sound files or a folder here": "Audiodateien oder Ordner hier ablegen",
+  "Each copy goes in the same folder as the file it came from. Nothing is overwritten.": "Jede Kopie landet im selben Ordner wie ihre Ausgangsdatei. Nichts wird überschrieben.",
+  "Everything": "Alle Dateien",
+  "In a new folder": "In einem neuen Ordner",
+  "Install it with your package manager, for example:": "Installieren Sie es mit Ihrer Paketverwaltung, zum Beispiel:",
+  "Installing Just MP3 again from ponderdev.com puts it back.": "Wenn Sie Just MP3 erneut von ponderdev.com installieren, ist es wieder da.",
+  "Into a new folder beside what you chose: {folders}. The folders inside are kept as they are.": "In einen neuen Ordner neben Ihrer Auswahl: {folders}. Die Ordnerstruktur darin bleibt erhalten.",
+  "Into a new folder beside what you chose.": "In einen neuen Ordner neben Ihrer Auswahl.",
+  "it could not be opened": "das Öffnen ist fehlgeschlagen",
+  "it could not be opened ({code})": "das Öffnen ist fehlgeschlagen ({code})",
+  "it could not be written": "es konnte nicht geschrieben werden",
+  "it could not be written ({code})": "es konnte nicht geschrieben werden ({code})",
+  "it holds no readable sound": "sie enthält keinen lesbaren Ton",
+  "it is a folder, not a file": "es ist ein Ordner, keine Datei",
+  "it went away while it was being read": "die Datei ist beim Lesen verschwunden",
+  "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "Just MP3 fehlt die eigene Kopie von {name}, daher kann nichts umgewandelt werden.",
+  "Keeps every bit of the sound, so the files are large.": "Behält jedes Detail des Tons, daher sind die Dateien groß.",
+  "Looking at the files": "Dateien werden geprüft",
+  "Looking at what is there…": "Inhalt wird geprüft…",
+  "Modified dates kept. Created dates cannot be kept on this system.": "Änderungsdaten übernommen. Erstellungsdaten können auf diesem System nicht übernommen werden.",
+  "Modified dates kept. Created dates kept on some.": "Änderungsdaten übernommen. Erstellungsdaten teilweise übernommen.",
+  "Modified dates kept. Created dates kept.": "Änderungsdaten übernommen. Erstellungsdaten übernommen.",
+  "Music": "Musik",
+  "Music: keeps stereo, about 160 to 192 kbps.": "Musik: behält Stereo, etwa 160 bis 192 kbit/s.",
+  "No sound files found.": "Keine Audiodateien gefunden.",
+  "Nothing has been chosen yet.": "Es wurde noch nichts ausgewählt.",
+  "Nothing to convert.": "Nichts umzuwandeln.",
+  "nothing to do": "nichts zu tun",
+  "Nothing was chosen.": "Es wurde nichts ausgewählt.",
+  "Nothing was converted": "Nichts wurde umgewandelt",
+  "Partly done: {n} file converted|Partly done: {n} files converted": {
+    "one": "Teilweise erledigt: {n} Datei umgewandelt",
+    "other": "Teilweise erledigt: {n} Dateien umgewandelt"
+  },
+  "Plays on everything.": "Läuft überall.",
+  "Show me the first file": "Erste Datei anzeigen",
+  "Size went from {from} to {to}.": "Die Größe änderte sich von {from} auf {to}.",
+  "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "Kleiner als MP3 bei gleicher Qualität. Läuft auf Apple, Android und den meisten Playern.",
+  "something that is not a folder is in the way": "etwas ist im Weg, das kein Ordner ist",
+  "Sound and video": "Audio und Video",
+  "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
+    "one": "Angehalten. Die {n} zuvor fertige Datei bleibt erhalten. Nichts Halbfertiges wurde zurückgelassen.",
+    "other": "Angehalten. Die {n} zuvor fertigen Dateien bleiben erhalten. Nichts Halbfertiges wurde zurückgelassen."
+  },
+  "that place is read only": "dieser Ort ist schreibgeschützt",
+  "the disk could not be read": "das Laufwerk konnte nicht gelesen werden",
+  "the disk is full": "der Datenträger ist voll",
+  "the disk space you are allowed is used up": "der für Sie freigegebene Speicherplatz ist aufgebraucht",
+  "the folder went away while it was being written": "der Ordner ist beim Schreiben verschwunden",
+  "the name is too long for this disk": "der Name ist zu lang für diesen Datenträger",
+  "There is nothing to convert.": "Es gibt nichts umzuwandeln.",
+  "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "Diese ffmpeg-Version kann kein {format} schreiben, daher wurde {name} nicht umgewandelt.",
+  "This copy of ffmpeg cannot write it": "Diese ffmpeg-Version kann das nicht schreiben",
+  "This ffmpeg has no {encoder}, so it cannot write {format}.": "Diesem ffmpeg fehlt {encoder}, daher kann es kein {format} schreiben.",
+  "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "Alte Audiodateien, die nichts mehr öffnet, in MP3 oder ein anderes gängiges Format umwandeln. Namen, Ordner, Daten und Tags bleiben erhalten.",
+  "Uncompressed and large. Plays anywhere, but holds few tags.": "Unkomprimiert und groß. Läuft überall, speichert aber nur wenige Tags.",
+  "Voice": "Sprache",
+  "Voice memos, call recordings, WAV, M4A, AMR, WMA, FLAC and the sound from video, one at a time or a whole folder. They are only ever read; the copies are new files.": "Sprachmemos, Anrufaufnahmen, WAV, M4A, AMR, WMA, FLAC und der Ton aus Videos, einzeln oder ein ganzer Ordner. Sie werden nur gelesen, die Kopien sind neue Dateien.",
+  "Voice: small and mono, 64 kbps.": "Sprache: klein und mono, 64 kbit/s.",
+  "Where they go": "Speicherort",
+  "Which folder to convert (the folders inside it come too)": "Welcher Ordner umgewandelt werden soll (Unterordner inklusive)",
+  "Which sound files to convert (several at once is fine)": "Welche Audiodateien umgewandelt werden sollen (auch mehrere auf einmal)",
+  "Written beside the originals.": "Neben den Originalen gespeichert.",
+  "Written to {folders}": "Gespeichert in {folders}",
+  "you do not have permission to read it": "es fehlt die Berechtigung zum Lesen",
+  "you do not have permission to write there": "Sie haben keine Berechtigung, dort zu schreiben"
+}

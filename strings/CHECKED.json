@@ -1,0 +1,25 @@
+{
+  "about": "Written by bin/words. The release refuses this tool when these files change without a new run.",
+  "date": "2026-12-17",
+  "files": {
+    "en.json": "61b1513e7ae86f37be4282e8c0420c72db8554361373a81cbf3c6b3fc5ea38d8",
+    "de.json": "32700c6efcdb79e7f3eed93b629032369be07cc890107e5623526f4b84553d6f",
+    "es.json": "03faddc78076a25f6535dc57b18f23d2eb9f19af92d6be317d376cd6b95fddd4",
+    "fr.json": "531201c3517778798343b09e7c1fc981a3e5eaa5745934f008a3533991f45b93",
+    "ja.json": "00b59aaca67aeba7ec22fb9ff13239234ba128b29a2593165c9f8bf94785ee47",
+    "pt.json": "a0caabb2e586b233f28feab699e7415473f42a1c064e90587735236fedb637f0"
+  },
+  "checks": {
+    "list": {
+      "ok": true
+    },
+    "opensource": {
+      "ok": true
+    },
+    "screens": {
+      "ok": true,
+      "checked": 60,
+      "bad": 0
+    }
+  }
+}

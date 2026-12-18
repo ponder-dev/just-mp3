@@ -1,0 +1,167 @@
+{
+  "_about": {
+    "language": "Japanese",
+    "machine": true,
+    "date": "2026-12-17",
+    "run": 84,
+    "glossary": 2,
+    "note": "Machine translated, checked back by a second reading. Corrections welcome.",
+    "reused": 13
+  },
+  "(From a checkout of the source, npm run fetch-ffmpeg fetches it.)": "（ソースをチェックアウトした場合は、npm run fetch-ffmpeg で取得できます。）",
+  "{first}, {second}": "{first}、{second}",
+  "{hours} hours": "{hours}時間",
+  "{input} is not a file or a folder.": "{input}はファイルでもフォルダでもありません。",
+  "{input} was not found.": "{input}が見つかりませんでした。",
+  "{kinds} and more": "{kinds}など",
+  "{n} already {format}|{n} already {format}": {
+    "other": "すでに{format}のもの{n}件"
+  },
+  "{n} cannot be read|{n} cannot be read": {
+    "other": "読み込めないもの{n}件"
+  },
+  "{n} converted|{n} converted": {
+    "other": "変換済み{n}件"
+  },
+  "{n} could not be converted|{n} could not be converted": {
+    "other": "{n}件を変換できませんでした"
+  },
+  "{n} done before|{n} done before": {
+    "other": "以前に変換済み{n}件"
+  },
+  "{n} file cannot be written by this copy of ffmpeg: {names}.|{n} files cannot be written by this copy of ffmpeg: {names}.": {
+    "other": "このffmpegでは書き出せないファイルが{n}件あります：{names}。"
+  },
+  "{n} file converted|{n} files converted": {
+    "other": "{n}件のファイルを変換しました"
+  },
+  "{n} file could not be read: {names}.|{n} files could not be read: {names}.": {
+    "other": "読み込めなかったファイルが{n}件あります：{names}。"
+  },
+  "{n} file done before, so left as it is: {names}.|{n} files done before, so left as they are: {names}.": {
+    "other": "以前に変換済みのため、そのままにしたファイルが{n}件あります：{names}。"
+  },
+  "{n} file has no sound in it: {names}.|{n} files have no sound in them: {names}.": {
+    "other": "音声が含まれていないファイルが{n}件あります：{names}。"
+  },
+  "{n} file is copy protected: {names}.|{n} files are copy protected: {names}.": {
+    "other": "コピー保護されたファイルが{n}件あります：{names}。"
+  },
+  "{n} file left as it is: {names}.|{n} files left as they are: {names}.": {
+    "other": "そのままにしたファイルが{n}件あります：{names}。"
+  },
+  "{n} file: {parts}.|{n} files: {parts}.": {
+    "other": "{n}件のファイル：{parts}。"
+  },
+  "{n} hour|{n} hours": {
+    "other": "{n}時間"
+  },
+  "{n} other file passed over, not sound: {kinds}.|{n} other files passed over, not sound: {kinds}.": {
+    "other": "音声ではないため、ほかの{n}件のファイルをスキップしました：{kinds}。"
+  },
+  "{n} other file passed over.|{n} other files passed over.": {
+    "other": "ほかの{n}件のファイルをスキップしました。"
+  },
+  "{n} sound file, {time} to convert|{n} sound files, {time} to convert": {
+    "other": "音声ファイル{n}件、合計{time}を変換"
+  },
+  "{n} sound file|{n} sound files": {
+    "other": "音声ファイル{n}件"
+  },
+  "{n} will be converted|{n} will be converted": {
+    "other": "変換予定{n}件"
+  },
+  "{n} with no ending": "拡張子なし{n}件",
+  "{name} becomes {output}.": "{name}は{output}になります。",
+  "{name} came out the wrong length, so the result was thrown away.": "{name}の変換結果の長さが正しくなかったため、破棄しました。",
+  "{name} cannot be read: {reason}": "{name}を読み込めません：{reason}",
+  "{name} cannot be written: {reason}": "{name}に書き込めません：{reason}",
+  "{name} could not be converted: {reason}": "{name}を変換できませんでした：{reason}",
+  "{name} could not be converted.": "{name}を変換できませんでした。",
+  "{name} has no sound in it.": "{name}には音声が含まれていません。",
+  "{name} is already {format}, left as it is.": "{name}はすでに{format}のため、そのままにしました。",
+  "{name} is copy protected, so it cannot be read.": "{name}はコピー保護されているため、読み込めません。",
+  "{name} is no longer in the plan.": "{name}は変換対象から外れています。",
+  "{name} is not a sound file, so it was passed over.": "{name}は音声ファイルではないため、スキップしました。",
+  "{name} not found, bundled or on PATH.": "{name}が見つかりません（同梱版もPATH上にもありません）。",
+  "{names} and more": "{names}など",
+  "{output} appeared while converting, so it was left alone.": "変換中に{output}が作成されたため、そのままにしました。",
+  "{output} is already there, so {name} was not converted again.": "{output}がすでにあるため、{name}は再変換しませんでした。",
+  "{output} is one of the files being read, so it was left alone.": "{output}は読み込み中のファイルの一つのため、そのままにしました。",
+  "a file is in the way": "同じ名前のファイルがすでにあります",
+  "An open format. Not every phone or car stereo plays it.": "オープンな形式です。スマートフォンやカーステレオによっては再生できません。",
+  "And {n} more that could not be converted.": "ほかに変換できなかったファイルが{n}件あります。",
+  "another program has it open": "別のプログラムで開かれています",
+  "Beside each original": "元のファイルと同じ場所",
+  "Best": "最高音質",
+  "Best: keeps stereo, 256 to 320 kbps.": "最高音質：ステレオのまま、256〜320 kbps。",
+  "Convert the ones that are already {format} too": "すでに{format}のファイルも変換する",
+  "Convert to": "変換後の形式",
+  "Converting": "変換中",
+  "Converting {n} of {total}": "変換中（{n}/{total}）",
+  "Drop sound files or a folder": "音声ファイルかフォルダをドロップ",
+  "Drop sound files or a folder here": "ここに音声ファイルかフォルダをドロップ",
+  "Each copy goes in the same folder as the file it came from. Nothing is overwritten.": "変換後のファイルは元のファイルと同じフォルダに保存されます。上書きはしません。",
+  "Everything": "すべてのファイル",
+  "In a new folder": "新しいフォルダ",
+  "Install it with your package manager, for example:": "パッケージマネージャでインストールしてください。例：",
+  "Installing Just MP3 again from ponderdev.com puts it back.": "ponderdev.comからJust MP3を再インストールすると元に戻ります。",
+  "Into a new folder beside what you chose: {folders}. The folders inside are kept as they are.": "選んだ場所の横に新しいフォルダを作って保存します：{folders}。中のフォルダ構成はそのまま保ちます。",
+  "Into a new folder beside what you chose.": "選んだ場所の横に新しいフォルダを作って保存します。",
+  "it could not be opened": "開けませんでした",
+  "it could not be opened ({code})": "開けませんでした（{code}）",
+  "it could not be written": "書き込めませんでした",
+  "it could not be written ({code})": "書き込めませんでした（{code}）",
+  "it holds no readable sound": "読み込める音声が含まれていません",
+  "it is a folder, not a file": "ファイルではなくフォルダです",
+  "it went away while it was being read": "読み込み中にファイルが見つからなくなりました",
+  "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "Just MP3に同梱の{name}が見つからないため、何も処理できません。",
+  "Keeps every bit of the sound, so the files are large.": "音を一切損なわないため、ファイルは大きくなります。",
+  "Looking at the files": "ファイルを確認中",
+  "Looking at what is there…": "内容を確認しています…",
+  "Modified dates kept. Created dates cannot be kept on this system.": "更新日時を保持しました。このシステムでは作成日時を保持できません。",
+  "Modified dates kept. Created dates kept on some.": "更新日時を保持しました。作成日時は一部のファイルで保持しました。",
+  "Modified dates kept. Created dates kept.": "更新日時を保持しました。作成日時も保持しました。",
+  "Music": "音楽",
+  "Music: keeps stereo, about 160 to 192 kbps.": "音楽：ステレオのまま、約160〜192 kbps。",
+  "No sound files found.": "音声ファイルが見つかりませんでした。",
+  "Nothing has been chosen yet.": "まだ何も選ばれていません。",
+  "Nothing to convert.": "変換するものはありません。",
+  "nothing to do": "処理するものはありません",
+  "Nothing was chosen.": "何も選ばれませんでした。",
+  "Nothing was converted": "何も変換されませんでした",
+  "Partly done: {n} file converted|Partly done: {n} files converted": {
+    "other": "一部完了：{n}件のファイルを変換しました"
+  },
+  "Plays on everything.": "どの機器でも再生できます。",
+  "Show me the first file": "最初のファイルを表示",
+  "Size went from {from} to {to}.": "サイズは{from}から{to}になりました。",
+  "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "同じ音質ならMP3より小さくなります。AppleやAndroid、ほとんどのプレーヤーで再生できます。",
+  "something that is not a folder is in the way": "フォルダではないものが同じ場所にあります",
+  "Sound and video": "音声と動画",
+  "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
+    "other": "中止しました。それまでに完了した{n}件のファイルは残っています。作りかけのファイルは残していません。"
+  },
+  "that place is read only": "その場所は読み取り専用です",
+  "the disk could not be read": "ディスクを読み込めませんでした",
+  "the disk is full": "ディスクがいっぱいです",
+  "the disk space you are allowed is used up": "使用できるディスク容量の上限に達しました",
+  "the folder went away while it was being written": "書き込み中にフォルダが見つからなくなりました",
+  "the name is too long for this disk": "名前がこのディスクには長すぎます",
+  "There is nothing to convert.": "変換するものはありません。",
+  "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "このffmpegでは{format}を書き出せないため、{name}は変換しませんでした。",
+  "This copy of ffmpeg cannot write it": "このffmpegではこの形式を書き出せません",
+  "This ffmpeg has no {encoder}, so it cannot write {format}.": "このffmpegには{encoder}がないため、{format}を書き出せません。",
+  "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "どのアプリでも開けない古い音声を、MP3などの一般的な形式に変換します。名前、フォルダ、日付、タグはそのまま保ちます。",
+  "Uncompressed and large. Plays anywhere, but holds few tags.": "非圧縮で大きめです。どこでも再生できますが、タグはあまり保存できません。",
+  "Voice": "ボイス",
+  "Voice memos, call recordings, WAV, M4A, AMR, WMA, FLAC and the sound from video, one at a time or a whole folder. They are only ever read; the copies are new files.": "ボイスメモ、通話録音、WAV、M4A、AMR、WMA、FLAC、動画の音声に対応しています。1つずつでもフォルダごとでも大丈夫です。元のファイルは読み込むだけで、変換後は新しいファイルになります。",
+  "Voice: small and mono, 64 kbps.": "ボイス：小さめのモノラル、64 kbps。",
+  "Where they go": "保存先",
+  "Which folder to convert (the folders inside it come too)": "変換するフォルダを選択（中のフォルダも含みます）",
+  "Which sound files to convert (several at once is fine)": "変換する音声ファイルを選択（複数選択できます）",
+  "Written beside the originals.": "元のファイルと同じ場所に保存しました。",
+  "Written to {folders}": "保存先：{folders}",
+  "you do not have permission to read it": "読み取る権限がありません",
+  "you do not have permission to write there": "そこに書き込む権限がありません"
+}
