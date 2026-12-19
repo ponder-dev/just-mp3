@@ -61,4 +61,10 @@
      and why, so the plan's list of what would be left steps aside and the
      settings still fit at the smallest height. */
   .after-file:has(#run[data-state="done"], #run[data-state="failed"]) #plan-notes { display: none; }
+  /* The done card sits a little closer in too: with a Mac's own fonts at the
+     smallest height it otherwise ran 10 px under the footer. */
+  #run { margin-top: 8px; }
+  #run[data-state="done"] > section:has(> p) { padding-top: 10px; padding-bottom: 10px; }
+  #run[data-state="done"] > section > p + p { margin-top: 4px; }
+  #run[data-state="done"] > section > div:last-child { margin-top: 10px; }
 }
