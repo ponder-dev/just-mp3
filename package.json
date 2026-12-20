@@ -1,7 +1,7 @@
 {
   "name": "justmp3",
   "productName": "Just MP3",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags. Everything happens on your own machine.",
   "author": {
     "name": "PonderDev",
