@@ -92,7 +92,7 @@ cannot be restored on macOS without `SetFile`; the result says `not-kept`.
 
 ## Licence
 
-Built with kit 1.3.0, the parts every Just tool shares (the start screen, the
+Built with kit 1.4.2, the parts every Just tool shares (the start screen, the
 run, the footer, the folder intake), from PonderDev's tools workshop. The app's
 licences page says the same.
 
