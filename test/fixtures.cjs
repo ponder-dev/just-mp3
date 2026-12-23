@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const engine = require('../src/engine.cjs');
 
-function bins() { return engine.findBinaries({ dirs: [path.join(__dirname, '..', 'vendor', 'ffmpeg')], allowPath: true }); }
+function bins() { return engine.findBinaries(); }
 
 const made = [];
 process.on('exit', () => { for (const d of made) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* gone */ } } });

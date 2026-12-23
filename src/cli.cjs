@@ -20,16 +20,13 @@ const engine = require('./engine.cjs');
 const VERSION = require('../package.json').version;
 const NAME = plan.NAME.command;
 
-const VENDOR = [
-  ...(process.resourcesPath ? [path.join(process.resourcesPath, 'ffmpeg')] : []),
-  path.join(__dirname, '..', 'vendor', 'ffmpeg'),
-];
-
 const OPTIONS = [
   { flags: ['--to'], name: 'to', metavar: 'format', type: 'string', default: plan.DEFAULTS.to, values: plan.FORMAT_NAMES,
     help: `what to make: ${plan.FORMAT_NAMES.join(', ')}. Default ${plan.DEFAULTS.to}.` },
   { flags: ['--quality'], name: 'quality', metavar: 'name', type: 'string', default: plan.DEFAULTS.quality, values: plan.QUALITY_NAMES,
     help: `voice (${plan.QUALITIES.voice.text}), music (${plan.QUALITIES.music.text}) or best (${plan.QUALITIES.best.text}). FLAC and WAV are lossless and ignore it. Default ${plan.DEFAULTS.quality}.` },
+  { flags: ['--bitrate'], name: 'bitrate', metavar: 'rate', type: 'string', default: null,
+    help: `an exact bitrate for MP3, M4A and OGG, from ${plan.MIN_KBPS}k to ${plan.MAX_KBPS}k, for example 128k, in place of the one --quality names (voice still makes mono). Held to what the format can do at the file's sample rate: an MP3 of 24 kHz or less stops at 160k. Not for FLAC or WAV.` },
   { flags: ['--beside'], name: 'beside', type: 'boolean', help: 'put each result next to its original instead of in a new folder.' },
   { flags: ['--again'], name: 'again', type: 'boolean', help: 'convert files that are already in the target format too. They are skipped otherwise.' },
   { flags: ['-o', '--output'], name: 'output', metavar: 'folder', type: 'path', default: null,
@@ -62,7 +59,7 @@ class UsageError extends Error { constructor(message, code = 'usage') { super(me
 /* --- parsing ------------------------------------------------------------ */
 
 function parseArgs(argv) {
-  const p = { inputs: [], to: plan.DEFAULTS.to, quality: plan.DEFAULTS.quality, beside: false, again: false, output: null, loose: null, existing: null, dryRun: false, json: false, progress: false, quiet: false };
+  const p = { inputs: [], to: plan.DEFAULTS.to, quality: plan.DEFAULTS.quality, bitrate: null, beside: false, again: false, output: null, loose: null, existing: null, dryRun: false, json: false, progress: false, quiet: false };
   let optionsDone = false;
   for (let i = 0; i < argv.length; i++) {
     let flag = argv[i];
@@ -81,6 +78,7 @@ function parseArgs(argv) {
     switch (flag) {
       case '--to': p.to = value(); break;
       case '--quality': p.quality = value(); break;
+      case '--bitrate': p.bitrate = value(); break;
       case '--beside': p.beside = true; break;
       case '--again': p.again = true; break;
       case '-o': case '--output': p.output = value(); break;
@@ -96,7 +94,7 @@ function parseArgs(argv) {
     }
   }
   if (p.output === '-') throw new UsageError('A folder of files cannot go to stdout. Name a folder with -o, or leave -o out.');
-  plan.normaliseOptions({ to: p.to, quality: p.quality, beside: p.beside, again: p.again, output: p.output, looseFiles: p.loose, existingFolder: p.existing });
+  plan.normaliseOptions({ to: p.to, quality: p.quality, bitrate: p.bitrate, beside: p.beside, again: p.again, output: p.output, looseFiles: p.loose, existingFolder: p.existing });
   if (!p.inputs.length) throw new UsageError(`Give me a file or a folder to convert. For example: ${NAME} "Recordings"`);
   return p;
 }
@@ -123,7 +121,7 @@ function helpText() {
   }
   lines.push('', 'Exit codes');
   for (const e of EXIT) lines.push(`  ${String(e.code).padEnd(5)}${e.meaning}`);
-  lines.push('', 'Examples', `  ${NAME} "Call recordings" --quality voice`, `  ${NAME} song.flac --to m4a --beside`, `  ${NAME} "Old music" --dry-run --json`);
+  lines.push('', 'Examples', `  ${NAME} "Call recordings" --quality voice`, `  ${NAME} song.flac --to m4a --beside`, `  ${NAME} talk.wav --bitrate 128k`, `  ${NAME} "Old music" --dry-run --json`);
   return lines.join('\n');
 }
 
@@ -242,7 +240,7 @@ async function main(argv) {
   }
 
   let bins;
-  try { bins = engine.findBinaries({ dirs: VENDOR, allowPath: true }); } catch (err) {
+  try { bins = engine.findBinaries({ allowPath: true }); } catch (err) {
     report.error('no-ffmpeg', err.message); report.done(1); return 1;
   }
 
@@ -250,7 +248,7 @@ async function main(argv) {
   let signalCode = 0;
   installSignals((code) => { signalCode = signalCode || code; ctl.stop(); });
 
-  const options = { to: parsed.to, quality: parsed.quality, beside: parsed.beside, again: parsed.again, output: parsed.output ? path.resolve(parsed.output) : null, looseFiles: parsed.loose, existingFolder: parsed.existing };
+  const options = { to: parsed.to, quality: parsed.quality, bitrate: parsed.bitrate, beside: parsed.beside, again: parsed.again, output: parsed.output ? path.resolve(parsed.output) : null, looseFiles: parsed.loose, existingFolder: parsed.existing };
   const progressJson = parsed.json && parsed.progress;
 
   let thePlan;

@@ -26,6 +26,7 @@ const engine = require('./engine.cjs');
 {
   to: 'mp3',            // 'mp3' | 'm4a' | 'flac' | 'wav' | 'ogg'      default 'mp3'
   quality: 'music',     // 'voice' | 'music' | 'best'                  default 'music'
+  bitrate: null,        // 32 to 320 kbps, or null for the quality's own; lossy formats only
   beside: false,        // true: each output next to its original
   again: false,         // true: convert files that are already the target format
   output: null,         // a folder to put everything in (mirrors the structure); null = the default
@@ -190,7 +191,7 @@ so the window and the command line say the same words.
 ## 2. The command line
 
 ```
-justmp3 <files or folders>... [--to mp3|m4a|flac|wav|ogg] [--quality voice|music|best]
+justmp3 <files or folders>... [--to mp3|m4a|flac|wav|ogg] [--quality voice|music|best] [--bitrate Nk]
         [--beside] [--loose folder|beside] [--existing reuse|new] [--again] [-o folder] [--dry-run] [--json] [--progress] [--quiet]
 justmp3 --help | --version | --describe
 ```

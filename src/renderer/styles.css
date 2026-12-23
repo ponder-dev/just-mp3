@@ -15,6 +15,11 @@
    picked, rather than failing file by file once the run has started. */
 #format button:disabled { opacity: 0.4; cursor: not-allowed; }
 
+/* The bitrate sits on the Quality heading's line, so it costs the window next to no height. */
+#quality-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: 6px; }
+#panel-format #quality-head label { margin-bottom: 0; }
+#bitrate { width: auto; padding: 1px var(--space-2); }
+
 /* The kit's own display rules would otherwise beat the hidden attribute. */
 #ready[hidden] { display: none; }
 
@@ -51,7 +56,9 @@
    sit a little closer too, so they and the button fit. */
 @media (max-height: 700px) {
   #start.landed header { display: none; }
-  #panel-format > div, #panel-place > div { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+  /* 9 px, not 12: Ubuntu's type ran the format tab 4 px past the window at
+     1100x640, so the fields close up a little to leave room. */
+  #panel-format > div, #panel-place > div { padding-top: 9px; padding-bottom: 9px; }
   #panel-format label, #panel-place label { margin-bottom: 6px; }
   #note { margin: var(--space-2) 0; }
   #panel-format, #panel-place { margin-bottom: var(--space-2); padding-top: 2px; padding-bottom: 2px; }

@@ -29,7 +29,7 @@ test('every input format named in the job is read as sound', () => {
 });
 
 test('options: defaults, bad values, and the one pair that cannot go together', () => {
-  assert.deepEqual(plan.normaliseOptions({}), { to: 'mp3', quality: 'music', beside: false, again: false, output: null, looseFiles: 'folder', existingFolder: 'reuse' });
+  assert.deepEqual(plan.normaliseOptions({}), { to: 'mp3', quality: 'music', bitrate: null, beside: false, again: false, output: null, looseFiles: 'folder', existingFolder: 'reuse' });
   assert.equal(plan.normaliseOptions({ to: 'OGG' }).to, 'ogg');
   assert.throws(() => plan.normaliseOptions({ to: 'wma' }), (e) => e.code === 'usage' && /mp3, m4a, flac, wav, ogg/.test(e.message));
   assert.throws(() => plan.normaliseOptions({ quality: 'ultra' }), (e) => e.code === 'usage');
@@ -282,4 +282,18 @@ test('a drive root gives a results folder with a valid name', () => {
   const two = [winEntry('D:\\a.wav', 'file'), winEntry('D:\\b.wav', 'file')];
   assert.deepEqual(plan.buildPlan(two, {}).items.map((i) => i.output), ['D:/D (mp3)/a.mp3', 'D:/D (mp3)/b.mp3']);
   assert.equal(plan.outputRootFor('/', 'folder', 'mp3'), '/Converted (mp3)');
+});
+
+test('a chosen bitrate takes the place of the preset, held to what the encoder can do', () => {
+  const stereo = { channels: 2, sampleRate: 44100 };
+  assert.equal(plan.normaliseOptions({ bitrate: '128k' }).bitrate, 128);
+  assert.equal(plan.normaliseOptions({ bitrate: '96' }).bitrate, 96);
+  for (const bad of ['fast', '0k', '31k', '321k', '128000', '1.5k', '-128k']) {
+    assert.throws(() => plan.normaliseOptions({ bitrate: bad }), (e) => e.code === 'usage' && /32k to 320k/.test(e.message), bad);
+  }
+  assert.throws(() => plan.normaliseOptions({ to: 'flac', bitrate: '128k' }), (e) => e.code === 'usage' && /no bitrate to choose/.test(e.message));
+  assert.equal(plan.settingsFor('mp3', 'best', stereo, 128).bitrateKbps, 128);
+  assert.deepEqual([plan.settingsFor('mp3', 'voice', stereo, 128).bitrateKbps, plan.settingsFor('mp3', 'voice', stereo, 128).channels], [128, 1]);
+  assert.equal(plan.settingsFor('mp3', 'music', { channels: 1, sampleRate: 8000 }, 320).bitrateKbps, 160);
+  assert.equal(plan.settingsFor('ogg', 'music', stereo, 32).bitrateKbps, 48);
 });

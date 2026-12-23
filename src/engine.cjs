@@ -16,7 +16,7 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const plan = require('./plan.js');
 const switches = plan.useSwitches(require('./switches.js'));
-const binaries = require('./binaries.cjs');
+const binaries = require('./kit/binaries.cjs');
 
 const PROBE_TIMEOUT_MS = 30000;
 const PROBE_PARALLEL = 4;
@@ -83,9 +83,18 @@ function readCodeFromFfmpeg(text) {
 
 /* --- finding ffmpeg ------------------------------------------------------ */
 
-function findBinaries({ dirs = [], allowPath = true } = {}) {
+// The kit's lookup: the Tool Belt's shared copy, the packaged app's own, then a checkout's vendor/.
+// allowPath is for the command line; the packaged app never uses whatever is on the machine.
+const ROOT = path.join(__dirname, '..');
+function findBinaries({ allowPath = true } = {}) {
+  const missing = (name) => [
+    say().t("Just MP3's own copy of {name} is missing, so it cannot work on anything.", { name }),
+    say().t('Installing Just MP3 again from ponderdev.com puts it back.'),
+    say().t('(From a checkout of the source, npm run fetch-ffmpeg fetches it.)'),
+  ].join('\n');
+  const one = (name) => binaries.binary(name, { root: ROOT, allowPath, missing });
   try {
-    return { ffmpeg: binaries.resolve('ffmpeg', dirs, allowPath), ffprobe: binaries.resolve('ffprobe', dirs, allowPath) };
+    return { ffmpeg: one('ffmpeg'), ffprobe: one('ffprobe') };
   } catch (err) {
     throw fail('no-ffmpeg', err.message);
   }

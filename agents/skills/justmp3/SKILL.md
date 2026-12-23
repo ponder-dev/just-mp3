@@ -45,6 +45,11 @@ converted, which are left alone and why, and which cannot be read.
   dictation. `music` (default) keeps stereo at about 160 to 192 kbps. `best` is
   256 to 320 kbps. FLAC and WAV are lossless and ignore it. Older phone
   recordings at 8 kHz are written at 16 kHz or more, so every player takes them.
+- **An exact bitrate.** `--bitrate 128k` (32k to 320k) for MP3, M4A and OGG, in
+  place of the quality's own; `--quality voice` still makes it mono. It is held
+  to what the format can do at the file's sample rate (an MP3 of 24 kHz or less
+  stops at 160k); `bitrateKbps` in the result says what was written. Not for
+  FLAC or WAV.
 - **Already in the target format** (an MP3 when asked for MP3) is skipped unless
   `--again`.
 - A name starting with a dash goes after `--`. `--quiet` silences everything but

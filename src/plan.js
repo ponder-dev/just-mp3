@@ -91,7 +91,7 @@ const LOOSE = ['folder', 'beside'];
 const EXISTING = ['reuse', 'new'];
 // looseFiles and existingFolder default from src/switches.js.
 const DEFAULTS = {
-  to: 'mp3', quality: 'music', beside: false, again: false, output: null,
+  to: 'mp3', quality: 'music', bitrate: null, beside: false, again: false, output: null,
   get looseFiles() { return switches.looseFiles; },
   get existingFolder() { return switches.existingFolder; },
 };
@@ -132,13 +132,28 @@ function usage(message) {
   return Object.assign(new Error(message), { code: 'usage' });
 }
 
+/* A bitrate asked for by number, for the lossy formats, in kbps. It takes the place of the preset's own. */
+const MIN_KBPS = 32;
+const MAX_KBPS = 320;
+
+/** "128k" or 128 as 128; nothing asked for as null; anything else is refused. */
+function parseBitrate(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const m = /^(\d+)k?$/i.exec(String(value));
+  const kbps = m ? Number(m[1]) : 0;
+  if (kbps < MIN_KBPS || kbps > MAX_KBPS) throw usage(`--bitrate ${value}: give a number from ${MIN_KBPS}k to ${MAX_KBPS}k, for example 128k.`);
+  return kbps;
+}
+
 function normaliseOptions(input) {
-  const o = { to: DEFAULTS.to, quality: DEFAULTS.quality, beside: false, again: false, output: null, looseFiles: DEFAULTS.looseFiles, existingFolder: DEFAULTS.existingFolder, ...(input || {}) };
+  const o = { to: DEFAULTS.to, quality: DEFAULTS.quality, bitrate: DEFAULTS.bitrate, beside: false, again: false, output: null, looseFiles: DEFAULTS.looseFiles, existingFolder: DEFAULTS.existingFolder, ...(input || {}) };
   o.to = String(o.to).toLowerCase();
   if (o.to === 'oga') o.to = 'ogg';
   if (!FORMATS[o.to]) throw usage(`--to ${o.to}: pick one of ${FORMAT_NAMES.join(', ')}.`);
   o.quality = String(o.quality).toLowerCase();
   if (!QUALITIES[o.quality]) throw usage(`--quality ${o.quality}: pick one of ${QUALITY_NAMES.join(', ')}.`);
+  o.bitrate = parseBitrate(o.bitrate);
+  if (o.bitrate && FORMATS[o.to].lossless) throw usage(`--bitrate does not go with --to ${o.to}: ${FORMATS[o.to].label} keeps every bit of the sound, so there is no bitrate to choose.`);
   o.beside = !!o.beside;
   o.again = !!o.again;
   o.output = o.output ? String(o.output) : null;
@@ -188,7 +203,13 @@ function maxKbps(format, sampleRate, channels) {
   return Infinity;
 }
 
-function settingsFor(format, quality, probe) {
+/* The least an encoder will take: libvorbis refuses stereo under these at the higher rates. */
+function minKbps(format, sampleRate, channels) {
+  if (format !== 'ogg' || channels === 1) return 0;
+  return sampleRate >= 44100 ? 48 : sampleRate >= 32000 ? 40 : 0;
+}
+
+function settingsFor(format, quality, probe, bitrate = null) {
   const f = FORMATS[format];
   const q = QUALITIES[quality];
   const srcChannels = Math.max(1, Number(probe && probe.channels) || 2);
@@ -202,7 +223,10 @@ function settingsFor(format, quality, probe) {
     mono: channels === 1,
     lossless: f.lossless,
   };
-  if (!f.lossless) settings.bitrateKbps = Math.min(q.kbps[format], maxKbps(format, settings.sampleRate, channels));
+  if (!f.lossless) {
+    const asked = Math.max(bitrate || q.kbps[format], minKbps(format, settings.sampleRate, channels));
+    settings.bitrateKbps = Math.min(asked, maxKbps(format, settings.sampleRate, channels));
+  }
   if (format === 'wav') {
     const bits = Number(probe && probe.bitsPerSample) || 16;
     // Lossless keeps the source's depth at every preset.
@@ -419,7 +443,7 @@ function buildPlan(entries, options, env = {}) {
 
     item.action = 'convert';
     item.output = out;
-    item.settings = settingsFor(o.to, o.quality, probe);
+    item.settings = settingsFor(o.to, o.quality, probe, o.bitrate);
     item.message = planWords.t('{name} becomes {output}.', { name: e.name, output: baseOf(out) });
     counts.convert++;
   }
@@ -465,6 +489,6 @@ function summariseText(counts, format, { done } = {}) {
 
 module.exports = {
   NAME, FORMATS, FORMAT_NAMES, QUALITIES, QUALITY_NAMES, DEFAULTS, AUDIO_EXT, VIDEO_EXT,
-  LOOSE, EXISTING, classifyExt, classifyName, normaliseOptions, chooseRate, maxKbps, settingsFor, buildPlan, summariseText,
+  LOOSE, EXISTING, MIN_KBPS, MAX_KBPS, classifyExt, classifyName, normaliseOptions, chooseRate, maxKbps, settingsFor, buildPlan, summariseText,
   outputRootFor, numbered, useSwitches, dirOf, baseOf, stemOf, join, posix, useWords, words,
 };

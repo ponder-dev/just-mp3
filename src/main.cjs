@@ -253,21 +253,11 @@ function fitToScreen(opts) {
 
 /* --- ffmpeg ------------------------------------------------------------ */
 
-// The family's pinned ffmpeg sits in vendor/ffmpeg while developing and in the
-// app's resources once packed. A packed app never falls back to whatever
-// ffmpeg is on the machine: someone who installed this app is owed the build
+// The packed app carries the family's pinned ffmpeg and never falls back to
+// whatever is on the machine: someone who installed this app is owed the build
 // it was tested with. Only a developer, by naming the variable, may use PATH.
-function vendorDir() {
-  return app.isPackaged
-    ? path.join(process.resourcesPath, 'ffmpeg')
-    : path.join(__dirname, '..', 'vendor', 'ffmpeg');
-}
-
 function findBinaries() {
-  return engine.findBinaries({
-    dirs: [vendorDir()],
-    allowPath: !app.isPackaged && process.env.JUSTMP3_FFMPEG_ON_PATH === '1',
-  });
+  return engine.findBinaries({ allowPath: !app.isPackaged && process.env.JUSTMP3_FFMPEG_ON_PATH === '1' });
 }
 
 /* --- what the window is told ------------------------------------------- */
@@ -298,10 +288,12 @@ function skippedLine(reason, n, names) {
 
 /** What each quality means, in the window's language: its name, and its line under the choice. */
 function qualityWords(q) {
+  // atBitrate is the line when a bitrate is chosen too: then only mono or stereo is the preset's to say.
+  const stereo = words.t('Keeps stereo, at the chosen bitrate.');
   switch (q) {
-    case 'voice': return { label: words.t('Voice'), hint: words.t('Voice: small and mono, 64 kbps.') };
-    case 'music': return { label: words.t('Music'), hint: words.t('Music: keeps stereo, about 160 to 192 kbps.') };
-    default: return { label: words.t('Best'), hint: words.t('Best: keeps stereo, 256 to 320 kbps.') };
+    case 'voice': return { label: words.t('Voice'), hint: words.t('Voice: small and mono, 64 kbps.'), atBitrate: words.t('Small and mono, at the chosen bitrate.') };
+    case 'music': return { label: words.t('Music'), hint: words.t('Music: keeps stereo, about 160 to 192 kbps.'), atBitrate: stereo };
+    default: return { label: words.t('Best'), hint: words.t('Best: keeps stereo, 256 to 320 kbps.'), atBitrate: stereo };
   }
 }
 
@@ -353,7 +345,9 @@ function planFor(options) {
   if (!looked) throw new Error(words.t('Nothing has been chosen yet.'));
   // In a flow every file goes into the flow's folder, never beside its original and never anywhere else.
   const inTheFlow = beltTurn && beltTurn.workDir;
-  const chosen = inTheFlow ? { ...options, beside: false, output: inTheFlow, looseFiles: 'folder' } : options;
+  const chosen = inTheFlow ? { ...options, beside: false, output: inTheFlow, looseFiles: 'folder' } : { ...options };
+  // The window keeps a chosen bitrate while FLAC or WAV is picked, which have none.
+  if (plan.FORMATS[chosen.to] && plan.FORMATS[chosen.to].lossless) chosen.bitrate = null;
   return engine.nativePaths(plan.buildPlan(looked.entries, plan.normaliseOptions(chosen), {
     exists: (p) => fs.existsSync(p),
     dirExists: (p) => fs.existsSync(p),

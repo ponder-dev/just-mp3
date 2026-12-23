@@ -46,7 +46,9 @@ let busy = false;       // a scan or a run is going
 let stopped = false;    // Cancel was pressed, so what comes back is ours
 let asked = 0;          // a counter, so a slow answer never overwrites a newer one
 
-const choice = { to: 'mp3', quality: 'music', beside: false, again: false };
+// The bitrates offered; '' leaves it to the quality. The command line takes any from 32 to 320.
+const BITRATES = ['', '96', '128', '192', '256', '320'];
+const choice = { to: 'mp3', quality: 'music', bitrate: '', beside: false, again: false };
 let chosen = null;      // the paths behind what is on screen, to put it back after a language switch
 const carried = Kit.store('justmp3', { carry: {} });   // across a language switch, once
 
@@ -260,6 +262,7 @@ function buildSettings(info) {
     onChange: (v) => { choice.quality = v; replan(); },
   });
   for (const button of el('quality').children) button.id = `quality-${button.dataset.value}`;
+  el('bitrate').replaceChildren(...BITRATES.map((r) => new Option(r ? `${r} kbps` : t('Auto bitrate'), r)));
   placePick = Kit.segmented(el('place'), [['new', t('In a new folder')], ['beside', t('Beside each original')]], {
     value: choice.beside ? 'beside' : 'new',
     onChange: (v) => { choice.beside = v === 'beside'; replan(); },
@@ -267,6 +270,7 @@ function buildSettings(info) {
   for (const button of el('place').children) button.id = `place-${button.dataset.value}`;
 }
 
+el('bitrate').addEventListener('change', () => { choice.bitrate = el('bitrate').value; replan(); });
 el('again').addEventListener('change', () => { choice.again = el('again').checked; replan(); });
 
 /** What the settings say, from the last plan main sent. */
@@ -280,7 +284,8 @@ function paint(info) {
 
   const lossless = info.formatInfo[o.to].lossless;
   el('quality-field').hidden = lossless;
-  el('quality-hint').textContent = info.presets[o.quality].hint;
+  el('bitrate').value = choice.bitrate;
+  el('quality-hint').textContent = choice.bitrate ? info.presets[o.quality].atBitrate : info.presets[o.quality].hint;
 
   placePick.set(o.beside ? 'beside' : 'new');
   el('place-hint').textContent = o.beside || (info.counts.convert && !info.folders.length)
@@ -366,6 +371,7 @@ function begin() {
   stoppedNote = '';
   el('go').disabled = true;
   for (const id of ['format', 'quality', 'place']) for (const b of el(id).children) b.disabled = true;
+  el('bitrate').disabled = true;
   el('again').disabled = true;
   veil.say(t('Wait for this one to finish'));
   run.working({ what: t('Converting'), count: percent(0), fraction: 0 });
@@ -391,6 +397,7 @@ function end() {
   current = null;
   for (const b of el('format').children) b.disabled = !(seen && seen.formats[b.dataset.value] !== false);
   for (const id of ['quality', 'place']) for (const b of el(id).children) b.disabled = false;
+  el('bitrate').disabled = false;
   el('again').disabled = false;
   el('go').disabled = !(seen && seen.counts.convert);
   veil.say(t('Drop sound files or a folder'));
@@ -495,6 +502,7 @@ async function restore() {
     const c = carry.choice || {};
     if (typeof c.to === 'string') choice.to = c.to;
     if (typeof c.quality === 'string') choice.quality = c.quality;
+    if (BITRATES.includes(c.bitrate)) choice.bitrate = c.bitrate;
     choice.beside = c.beside === true;
     choice.again = c.again === true;
     sideTab = carry.tab === 'place' ? 'place' : 'format';

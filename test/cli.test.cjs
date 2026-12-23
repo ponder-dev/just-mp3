@@ -151,3 +151,21 @@ test('a folder that will not take a write is one plain sentence on the command l
     assert.doesNotMatch(plainRun.stderr + plainRun.stdout, /EACCES|Permission denied/);
   } finally { fs.chmodSync(out, 0o755); }
 });
+
+test('--bitrate writes that bitrate, is in the help and --describe, and nonsense is refused', () => {
+  const f = tone(path.join(dir, 'rate', 'talk.wav'), { channels: 2, seconds: 5 });
+  const r = run([f, '--bitrate', '128k', '--json']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.lines[0].bitrateKbps, 128);
+  const rate = Number(probe(r.lines[0].output).streams[0].bit_rate);
+  assert.ok(Math.abs(rate - 128000) < 128000 * 0.03, `ffprobe says ${rate}`);
+  assert.match(run(['--help']).stdout, /--bitrate <rate>/);
+  assert.ok(JSON.parse(run(['--describe']).stdout).options.some((o) => o.flags.includes('--bitrate')));
+  const before = walk(dir);
+  for (const args of [['--bitrate', 'fast'], ['--bitrate=9000k'], ['--bitrate'], ['--to', 'wav', '--bitrate', '128k']]) {
+    const bad = run([f, ...args]);
+    assert.equal(bad.status, 2, args.join(' '));
+    assert.match(bad.stderr, /bitrate/, args.join(' '));
+  }
+  assert.deepEqual(walk(dir), before);
+});

@@ -311,3 +311,31 @@ test('the reported bit rate is what was written, and a preset is held to what th
     }
   }
 });
+
+test('the Tool Belt\'s shared ffmpeg comes first, in the desktop app too', () => {
+  const d = tmp('shared');
+  const exe = process.platform === 'win32' ? '.exe' : '';
+  for (const n of ['ffmpeg', 'ffprobe']) fs.writeFileSync(path.join(d, n + exe), '', { mode: 0o755 });
+  const was = process.env.JUST_SHARED_FFMPEG;
+  process.env.JUST_SHARED_FFMPEG = d;
+  try {
+    for (const allowPath of [false, true]) {
+      assert.deepEqual(engine.findBinaries({ allowPath }), { ffmpeg: path.join(d, `ffmpeg${exe}`), ffprobe: path.join(d, `ffprobe${exe}`) });
+    }
+  } finally {
+    if (was === undefined) delete process.env.JUST_SHARED_FFMPEG; else process.env.JUST_SHARED_FFMPEG = was;
+  }
+});
+
+test('a chosen bitrate is one every encoder accepts, at the lowest and the highest, at awkward rates', async () => {
+  const d = tmp('bitrates');
+  const inputs = [8000, 32000, 44100].flatMap((rate) => [1, 2].map((channels) => tone(path.join(d, 'In', `${rate}-${channels}.wav`), { rate, channels, seconds: 2 })));
+  for (const to of ['mp3', 'm4a', 'ogg']) {
+    if (!(await engine.capabilities(B))[to]) continue;
+    for (const bitrate of ['32k', '320k']) {
+      const { summary } = await go(inputs, { to, bitrate, output: path.join(d, `${to}-${bitrate}`) });
+      assert.equal(summary.failed, 0, `${to} ${bitrate}: ${JSON.stringify(summary.failures)}`);
+      assert.equal(summary.converted, inputs.length, `${to} ${bitrate}`);
+    }
+  }
+});

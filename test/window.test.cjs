@@ -207,7 +207,7 @@ async function checkMediaScheme() {
 // The fetched copy first, the machine's own after it: a CI runner has only the
 // fetched one, and spawning a bare "ffmpeg" there fails with ENOENT.
 function tool(name) {
-  return require('../src/binaries.cjs').resolve(name, [path.join(__dirname, '..', 'vendor', 'ffmpeg')]);
+  return require('../src/kit/binaries.cjs').binary(name, { root: path.join(__dirname, '..'), allowPath: true });
 }
 function ffmpeg(args) {
   const r = require('node:child_process').spawnSync(tool('ffmpeg'), ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8' });
@@ -405,6 +405,19 @@ async function checkTheWindow(win) {
     const voiceHint = await text('#quality-hint');
     if (!/64 kbps/.test(voiceHint)) problems.push('the voice preset should say its bitrate: ' + voiceHint);
     await js(`document.getElementById('quality-music').click()`);
+    await until(`document.getElementById('quality-hint').textContent.startsWith('Music')`);
+    // A bitrate of one's own: the hint stops naming the quality's, and FLAC has neither.
+    const pickRate = (v) => js(`(() => { const s = document.getElementById('bitrate'); s.value = '${v}'; s.dispatchEvent(new Event('change')); })()`);
+    await pickRate('128');
+    await until(`document.getElementById('quality-hint').textContent === 'Keeps stereo, at the chosen bitrate.'`);
+    if ((await text('#quality-hint')) !== 'Keeps stereo, at the chosen bitrate.') problems.push('with a bitrate chosen the quality hint should not name one: ' + await text('#quality-hint'));
+    await js(`document.getElementById('to-flac').click()`);
+    await until(`document.getElementById('note').textContent.includes('FLAC')`);
+    if (await js(`document.getElementById('bitrate').getClientRects().length > 0`)) problems.push('FLAC has no bitrate, so the bitrate choice should be hidden');
+    await js(`document.getElementById('to-mp3').click()`);
+    await until(`document.getElementById('bitrate').getClientRects().length > 0 && !document.getElementById('note').textContent.includes('FLAC')`);
+    if ((await js(`document.getElementById('bitrate').value`)) !== '128') problems.push('the chosen bitrate should still be chosen after FLAC and back');
+    await pickRate('');
     await until(`document.getElementById('quality-hint').textContent.startsWith('Music')`);
 
     // A short window (an 800x600 screen leaves about 520 for the page): with a

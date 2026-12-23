@@ -15,7 +15,7 @@ passing over.
 
 - **Make.** MP3, M4A, FLAC, WAV or OGG. A format the copy of ffmpeg in use
   cannot write is shown greyed out, not left to fail file by file.
-- **Quality.** Voice, Music or Best, with the bitrate under it. FLAC and WAV
+- **Quality.** Voice, Music or Best, with the bitrate under it, or a bitrate of your own. FLAC and WAV
   are lossless, so the choice goes away.
 - **Put them.** In a new folder beside what you chose (`Recordings (mp3)`, with
   the same folders inside), or beside each original. Nothing already there is
@@ -33,7 +33,7 @@ The files you give it are only read. The copies are new files under new names.
 
 ## Command line
 
-    justmp3 <files or folders>... [--to mp3|m4a|flac|wav|ogg] [--quality voice|music|best]
+    justmp3 <files or folders>... [--to mp3|m4a|flac|wav|ogg] [--quality voice|music|best] [--bitrate 128k]
             [--beside] [--loose folder|beside] [--existing reuse|new] [--again] [-o folder] [--dry-run] [--json] [--progress] [--quiet]
 
 Give it a file, several files or a folder (sub-folders too). It reads WAV, M4A,
@@ -49,6 +49,8 @@ formats, and the sound of video files, and writes MP3 unless you say otherwise.
 - **Quality.** `voice` is small and mono, 64 kbps, for calls and dictation.
   `music` (the default) keeps stereo at about 160 to 192 kbps. `best` is 256 to
   320 kbps. FLAC and WAV are lossless and ignore it.
+- **Bitrate.** `--bitrate 128k` (32k to 320k) asks for that rate exactly, for MP3,
+  M4A and OGG, held to what the format can do at the file's sample rate.
 - **Kept.** The name, the folders, the modified date, the created date where the
   system lets a program set it (macOS and Windows; Linux cannot), and the tags
   (title, artist, album, date, comment) and a cover picture where the new
@@ -92,7 +94,7 @@ cannot be restored on macOS without `SetFile`; the result says `not-kept`.
 
 ## Licence
 
-Built with kit 1.4.2, the parts every Just tool shares (the start screen, the
+Built with kit 1.5.1, the parts every Just tool shares (the start screen, the
 run, the footer, the folder intake), from PonderDev's tools workshop. The app's
 licences page says the same.
 
