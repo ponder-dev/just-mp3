@@ -235,8 +235,19 @@ const FORMAT_HINTS = {
 // where it goes. The open tab is kept across a language switch.
 const SIDE_TABS = [['format', t('Convert to')], ['place', t('Where they go')]];
 let sideTab = 'format';
+// On a short window the finished card has to fit under the main button too, without scrolling, so its
+// room is kept from the start: the settings are tabs before the run as well as after it. 140 px is a
+// usual card there; a taller one, once it shows, counts as it is.
+function settingsFit() {
+  if (!Kit.fitsInWindow(el('side-tabs'))) return false;
+  if (window.innerHeight > 700) return true;
+  const app = el('app');
+  const under = el('go').getBoundingClientRect().bottom + app.scrollTop;
+  return under + 8 + Math.max(140, el('run').offsetHeight) <= app.getBoundingClientRect().bottom;
+}
 const sideTabs = Kit.tabs(el('side-tabs'), SIDE_TABS, {
   value: sideTab,
+  fits: settingsFit,
   onChange: (v) => { sideTab = v; },
   panels: { format: el('panel-format'), place: el('panel-place') },
 });

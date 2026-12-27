@@ -17,7 +17,7 @@
   },
   "{hours} hours": {
     "where": [
-      "src/renderer/app.js:340"
+      "src/renderer/app.js:351"
     ],
     "context": [
       "? t('{hours} hours', { hours: Kit.num(h, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })"
@@ -41,7 +41,7 @@
   },
   "{kinds} and more": {
     "where": [
-      "src/renderer/app.js:307"
+      "src/renderer/app.js:318"
     ],
     "context": [
       "kinds: info.passedOver.length > 4 ? t('{kinds} and more', { kinds }) : kinds,"
@@ -105,7 +105,7 @@
   },
   "{n} file converted|{n} files converted": {
     "where": [
-      "src/renderer/app.js:458"
+      "src/renderer/app.js:469"
     ],
     "context": [
       ": tn(f.converted, '{n} file converted', '{n} files converted'));"
@@ -161,7 +161,7 @@
   },
   "{n} hour|{n} hours": {
     "where": [
-      "src/renderer/app.js:341"
+      "src/renderer/app.js:352"
     ],
     "context": [
       ": tn(Math.round(h), '{n} hour', '{n} hours');"
@@ -169,7 +169,7 @@
   },
   "{n} other file passed over, not sound: {kinds}.|{n} other files passed over, not sound: {kinds}.": {
     "where": [
-      "src/renderer/app.js:306"
+      "src/renderer/app.js:317"
     ],
     "context": [
       "lines.push(tn(total, '{n} other file passed over, not sound: {kinds}.', '{n} other files passed over, not sound: {kinds}.', {"
@@ -185,7 +185,7 @@
   },
   "{n} sound file, {time} to convert|{n} sound files, {time} to convert": {
     "where": [
-      "src/renderer/app.js:325"
+      "src/renderer/app.js:336"
     ],
     "context": [
       "? tn(info.sounds, '{n} sound file, {time} to convert', '{n} sound files, {time} to convert', { time: duration(info.totalDurationSec) })"
@@ -193,7 +193,7 @@
   },
   "{n} sound file|{n} sound files": {
     "where": [
-      "src/renderer/app.js:326"
+      "src/renderer/app.js:337"
     ],
     "context": [
       ": tn(info.sounds, '{n} sound file', '{n} sound files'),"
@@ -209,7 +209,7 @@
   },
   "{n} with no ending": {
     "where": [
-      "src/renderer/app.js:305"
+      "src/renderer/app.js:316"
     ],
     "context": [
       "const kinds = info.passedOver.slice(0, 4).map((p) => (p.ext && p.ext !== '(no extension)' ? `${Kit.num(p.count)} .${p.ext}` : t('{n} with no ending', { n: Kit.num(p.count) }))).join(', ');"
@@ -363,7 +363,7 @@
   },
   "And {n} more that could not be converted.": {
     "where": [
-      "src/renderer/app.js:476"
+      "src/renderer/app.js:487"
     ],
     "context": [
       "if (f.moreFailures) lines.push(t('And {n} more that could not be converted.', { n: Kit.num(f.moreFailures) }));"
@@ -381,7 +381,7 @@
   },
   "Auto bitrate": {
     "where": [
-      "src/renderer/app.js:266"
+      "src/renderer/app.js:277"
     ],
     "context": [
       "el('bitrate').replaceChildren(...BITRATES.map((r) => new Option(r ? `${r} kbps` : t('Auto bitrate'), r)));"
@@ -389,7 +389,7 @@
   },
   "Beside each original": {
     "where": [
-      "src/renderer/app.js:267"
+      "src/renderer/app.js:278"
     ],
     "context": [
       "placePick = Kit.segmented(el('place'), [['new', t('In a new folder')], ['beside', t('Beside each original')]], {"
@@ -429,7 +429,7 @@
   },
   "Convert the ones that are already {format} too": {
     "where": [
-      "src/renderer/app.js:297"
+      "src/renderer/app.js:308"
     ],
     "context": [
       "el('again-label').textContent = t('Convert the ones that are already {format} too', { format: label });"
@@ -447,8 +447,8 @@
   },
   "Converting": {
     "where": [
-      "src/renderer/app.js:380",
-      "src/renderer/app.js:390"
+      "src/renderer/app.js:391",
+      "src/renderer/app.js:401"
     ],
     "context": [
       "run.working({ what: t('Converting'), count: percent(0), fraction: 0 });",
@@ -457,7 +457,7 @@
   },
   "Converting {n} of {total}": {
     "where": [
-      "src/renderer/app.js:390"
+      "src/renderer/app.js:401"
     ],
     "context": [
       "what: current ? t('Converting {n} of {total}', { n: Kit.num(current.ordinal), total: Kit.num(current.total) }) : t('Converting'),"
@@ -467,7 +467,7 @@
     "where": [
       "src/renderer/app.js:105",
       "src/renderer/app.js:220",
-      "src/renderer/app.js:406"
+      "src/renderer/app.js:417"
     ],
     "context": [
       "say: t('Drop sound files or a folder'),",
@@ -485,7 +485,7 @@
   },
   "Each copy goes in the same folder as the file it came from. Nothing is overwritten.": {
     "where": [
-      "src/renderer/app.js:293"
+      "src/renderer/app.js:304"
     ],
     "context": [
       "? t('Each copy goes in the same folder as the file it came from. Nothing is overwritten.')"
@@ -501,7 +501,7 @@
   },
   "In a new folder": {
     "where": [
-      "src/renderer/app.js:267"
+      "src/renderer/app.js:278"
     ],
     "context": [
       "placePick = Kit.segmented(el('place'), [['new', t('In a new folder')], ['beside', t('Beside each original')]], {"
@@ -517,7 +517,7 @@
   },
   "Into a new folder beside what you chose: {folders}. The folders inside are kept as they are.": {
     "where": [
-      "src/renderer/app.js:295"
+      "src/renderer/app.js:306"
     ],
     "context": [
       "? t('Into a new folder beside what you chose: {folders}. The folders inside are kept as they are.', { folders: info.folders.join(', ') })"
@@ -525,7 +525,7 @@
   },
   "Into a new folder beside what you chose.": {
     "where": [
-      "src/renderer/app.js:296"
+      "src/renderer/app.js:307"
     ],
     "context": [
       ": t('Into a new folder beside what you chose.'));"
@@ -735,7 +735,7 @@
   },
   "Nothing was converted": {
     "where": [
-      "src/renderer/app.js:455"
+      "src/renderer/app.js:466"
     ],
     "context": [
       "? t('Nothing was converted')"
@@ -743,7 +743,7 @@
   },
   "Partly done: {n} file converted|Partly done: {n} files converted": {
     "where": [
-      "src/renderer/app.js:457"
+      "src/renderer/app.js:468"
     ],
     "context": [
       "? tn(f.converted, 'Partly done: {n} file converted', 'Partly done: {n} files converted')"
@@ -759,7 +759,7 @@
   },
   "Show me the first file": {
     "where": [
-      "src/renderer/app.js:468"
+      "src/renderer/app.js:479"
     ],
     "context": [
       "revealLabel: f.besideOriginals ? t('Show me the first file') : t('Show me the folder'),"
@@ -767,7 +767,7 @@
   },
   "Size went from {from} to {to}.": {
     "where": [
-      "src/renderer/app.js:459"
+      "src/renderer/app.js:470"
     ],
     "context": [
       "const sizes = f.converted ? t('Size went from {from} to {to}.', { from: humanSize(f.bytesIn), to: humanSize(f.bytesOut) }) : '';"
@@ -818,7 +818,7 @@
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
     "where": [
       "src/cli.cjs:269",
-      "src/renderer/app.js:436"
+      "src/renderer/app.js:447"
     ],
     "context": [
       "? plan.words().tn(n, 'Stopped. The {n} file finished before that is kept. Nothing half made was left behind.', 'Stopped. The {n} files finished before that are kept. Nothing half made was left behind.')",
@@ -893,7 +893,7 @@
   },
   "This copy of ffmpeg cannot write it": {
     "where": [
-      "src/renderer/app.js:258"
+      "src/renderer/app.js:269"
     ],
     "context": [
       "if (!can) button.title = t('This copy of ffmpeg cannot write it');"
@@ -983,7 +983,7 @@
   },
   "Written beside the originals.": {
     "where": [
-      "src/renderer/app.js:461"
+      "src/renderer/app.js:472"
     ],
     "context": [
       "? t('Written beside the originals.')"
@@ -991,7 +991,7 @@
   },
   "Written to {folders}": {
     "where": [
-      "src/renderer/app.js:462"
+      "src/renderer/app.js:473"
     ],
     "context": [
       ": (f.outputRoots.length ? t('Written to {folders}', { folders: f.outputRoots.join(', ') }) : '');"

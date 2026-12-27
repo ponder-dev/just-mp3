@@ -493,6 +493,13 @@ async function checkTheWindow(win) {
         await new Promise((r) => setTimeout(r, 900));
         const c = await cardInView();
         if (c.top < 0 || c.bottom > c.footer + 1) problems.push(`after the folder run at ${h} the done card is not wholly in view: ` + JSON.stringify(c));
+        // At the smallest height it is in view with nothing scrolled: how far a page was scrolled before it got smaller differs by computer.
+        if (h === main.WINDOW_OPTIONS.minHeight) {
+          await js(`document.getElementById('app').scrollTo({ top: 0, behavior: 'instant' })`);
+          const still = await cardInView();
+          if (still.bottom > still.footer + 1) problems.push(`at ${h} the done card needs scrolling to: ` + JSON.stringify(still));
+          if (await js(`document.getElementById('side-tabs').hidden`)) problems.push(`at ${h} the settings should be tabs, so the done card fits under them`);
+        }
         await snap(`done-${h}`);
       }
       win.setContentSize(...sizes[0]);
