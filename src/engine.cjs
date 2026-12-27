@@ -11,12 +11,14 @@
  */
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
 const plan = require('./plan.js');
 const switches = plan.useSwitches(require('./switches.js'));
 const binaries = require('./kit/binaries.cjs');
+const { cutOff } = require('./kit/cut-off.cjs');
 
 const PROBE_TIMEOUT_MS = 30000;
 const PROBE_PARALLEL = 4;
@@ -100,16 +102,19 @@ function findBinaries({ allowPath = true } = {}) {
   }
 }
 
-function run(cmd, args, { timeout = PROBE_TIMEOUT_MS } = {}) {
+/* With a control, a Stop ends the program, and after one no other is started. */
+function run(cmd, args, { timeout = PROBE_TIMEOUT_MS, ctl } = {}) {
   return new Promise((resolve) => {
     let out = ''; let err = '';
     let child;
+    if (ctl && ctl.stopped) { resolve({ code: -1, out, err }); return; }
     try { child = spawn(cmd, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { resolve({ code: -1, out, err: e.message }); return; }
     const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) { /* gone */ } }, timeout);
+    if (ctl) ctl.children.add(child);
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { err += d; });
     child.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, out, err: e.message }); });
-    child.on('close', (code) => { clearTimeout(timer); resolve({ code, out, err }); });
+    child.on('close', (code) => { clearTimeout(timer); if (ctl) ctl.children.delete(child); resolve({ code, out, err }); });
   });
 }
 
@@ -244,7 +249,9 @@ function parseProbe(json, stderr, entry) {
   if (!(Number(audio.sample_rate) > 0) || !(Number(audio.channels) > 0)) {
     return { ok: false, reason: 'unreadable', message: say().t('it holds no readable sound') };
   }
-  const pic = data.streams.find((s) => s.disposition && s.disposition.attached_pic);
+  // Every cover picture, the front first: M4A keeps their order and nothing that says which is which.
+  const front = (s) => (/front/i.test(String((s.tags || {}).comment)) ? 0 : 1);
+  const pics = data.streams.filter((s) => s.disposition && s.disposition.attached_pic).sort((a, b) => front(a) - front(b));
   const fmt = data.format || {};
   const tags = {};
   // Ogg and Opus keep their tags on the stream, most others on the file. ffmpeg
@@ -263,13 +270,14 @@ function parseProbe(json, stderr, entry) {
     container: fmt.format_name || null,
     durationSec: duration,
     channels: Number(audio.channels) || 0,
+    channelLayout: audio.channel_layout && audio.channel_layout !== 'unknown' ? audio.channel_layout : null,
     sampleRate: Number(audio.sample_rate) || 0,
     bitRate: Number(audio.bit_rate) || Number(fmt.bit_rate) || 0,
     bitsPerSample: Number(audio.bits_per_raw_sample) || Number(audio.bits_per_sample) || 0,
     audioIndex: audio.index,
     tagsOnStream: streamCount > fmtCount,
-    pictureIndex: pic ? pic.index : null,
-    hasPicture: !!pic,
+    pictureIndexes: pics.map((s) => s.index),
+    hasPicture: !!pics.length,
     hasVideo: data.streams.some((s) => s.codec_type === 'video' && !(s.disposition && s.disposition.attached_pic)),
     tags,
   };
@@ -299,7 +307,8 @@ async function inspect(bins, entries, { ctl } = {}, onEvent = () => {}) {
     while (next < todo.length) {
       if (ctl && ctl.stopped) return;
       const e = todo[next++];
-      e.probe = await probeOne(bins, e);
+      // A file that stops part way would convert short and pass for whole.
+      e.probe = cutOff(e.path) ? { ok: false, reason: 'unreadable', message: say().t('it is damaged: it stops part way') } : await probeOne(bins, e);
       done++;
       onEvent({ type: 'inspect', done, total: todo.length });
     }
@@ -326,26 +335,190 @@ async function prepare(bins, inputs, options, ctl, onEvent = () => {}) {
   const exclude = o.output ? [o.output] : [];
   const { entries, missing } = await scan(inputs, { ctl, exclude });
   await inspect(bins, entries, { ctl }, onEvent);
-  const p = plan.buildPlan(entries, o, { exists: (f) => fs.existsSync(f), dirExists: (f) => fs.existsSync(f), caps });
+  const p = await doneCheck(bins, ctl).answered((done) => plan.buildPlan(entries, o, { exists: (f) => fs.existsSync(f), dirExists: (f) => fs.existsSync(f), done, caps }));
   nativePaths(p);
   p.missing = missing;
   p.caps = caps;
   return p;
 }
 
+/* --- length --------------------------------------------------------------- */
+
+/* Raw AAC, and an MP3 with no index of its length, only guess it from the bit rate at the start. */
+function lengthIsGuess(file, container) {
+  if (container === 'aac') return true;
+  if (container !== 'mp3') return false;
+  const fd = fs.openSync(file, 'r');
+  try {
+    const b = Buffer.alloc(4096);
+    fs.readSync(fd, b, 0, 10, 0);
+    // An ID3v2 tag comes first where there is one; it says its own size, seven bits to a byte.
+    const tag = b.toString('latin1', 0, 3) === 'ID3' ? 10 + b.readUInt8(6) * 2097152 + b.readUInt8(7) * 16384 + b.readUInt8(8) * 128 + b.readUInt8(9) : 0;
+    const n = fs.readSync(fd, b, 0, b.length, tag);
+    return !/Xing|Info|VBRI/.test(b.toString('latin1', 0, n));
+  } finally { fs.closeSync(fd); }
+}
+
+/* The sound decoded from end to end and counted. */
+const measureArgs = (file, audioIndex) => ['-v', 'error', '-nostdin', '-nostats', '-progress', 'pipe:1', '-i', file, '-map', `0:${audioIndex}`, '-af', 'asetpts=N/SR/TB', '-f', 'null', '-'];
+
+/* --- done before --------------------------------------------------------- */
+
+/* What can be read back from a finished file: its length, and everything the settings and the source's tags decide. */
+async function header(bins, file, ctl) {
+  const r = await run(bins.ffprobe, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file], { ctl });
+  let data;
+  try { data = JSON.parse(r.out); } catch (e) { return null; }
+  const a = (data.streams || []).find((s) => s.codec_type === 'audio');
+  if (!a) return null;
+  const tags = Object.entries({ ...(data.format || {}).tags, ...a.tags }).filter(([k]) => !/^(encoder|duration)$/i.test(k)).sort();
+  // An AAC or FLAC bit rate follows the sound, so it says nothing about what was asked for.
+  const rate = /^(mp3|vorbis)$/.test(a.codec_name) ? a.bit_rate : null;
+  return {
+    durationSec: Number(a.duration) || Number((data.format || {}).duration) || 0,
+    made: JSON.stringify([a.codec_name, a.sample_rate, a.channels, a.bits_per_raw_sample, rate, data.streams.length, tags]),
+  };
+}
+
+/*
+ * Is the file there this source's result? It must have the source's date and length, and read
+ * the same as a tenth of a second of this very conversion, made aside: format, rate, channels,
+ * bit rate (for M4A, the mark argsFor writes) and tags.
+ */
+async function isDone(bins, file, entry, settings, format, atItsName, ctl) {
+  let st;
+  try { st = fs.statSync(file); } catch (e) { return false; }
+  if (!st.size || Math.abs(st.mtimeMs - entry.mtimeMs) >= 2000) return false;
+  const have = await header(bins, file, ctl);
+  if (!have) return false;
+  if (Math.abs(have.durationSec - entry.probe.durationSec) > 0.3) {
+    // The source's header may only guess, so count its sound before calling the result another one.
+    const r = await run(bins.ffmpeg, measureArgs(entry.path, entry.probe.audioIndex), { timeout: 600000, ctl });
+    const real = Number((r.out.match(/^out_time_us=\d+$/gm) || ['=0']).pop().split('=')[1]) / 1e6;
+    if (Math.abs(have.durationSec - real) > 0.3) return false;
+  }
+  const aside = fs.mkdtempSync(path.join(os.tmpdir(), 'justmp3-'));
+  try {
+    const trial = path.join(aside, `trial.${plan.FORMATS[format].ext}`);
+    const item = { input: entry.path, format, settings };
+    for (const pictures of picturesToTry(entry.probe, format)) {
+      const args = argsFor(item, entry.probe, pictures);
+      if ((await run(bins.ffmpeg, [...args, '-t', '0.1', trial], { ctl })).code === 0) break;
+      fs.rmSync(trial, { force: true });
+    }
+    const would = await header(bins, trial, ctl);
+    if (!would) return false;
+    // An M4A made before the mark was written says nothing about its bit rate. Under the result's own name that is
+    // not held against it; anywhere else it may be a file of the person's own.
+    const unmarked = atItsName && have.made.includes('"SoundHandler"');
+    return (unmarked ? would.made.replace(/"SoundHandler \d+k"/, '"SoundHandler"') : would.made) === have.made;
+  } finally {
+    fs.rmSync(aside, { recursive: true, force: true });
+  }
+}
+
+/*
+ * The planner asks done() as it goes and cannot wait. A question not answered yet is "no" for
+ * now; it is worked out aside, a few at a time, and the plan made again until none is left.
+ * Answers are kept, since the window plans again on every change.
+ */
+function doneCheck(bins, ctl) {
+  const known = new Map();
+  const asked = new Map();
+  const waiting = [];
+  let working = 0;
+  const next = () => { while (working < PROBE_PARALLEL && waiting.length) { working++; waiting.shift()(); } };
+  const inTurn = (job) => new Promise((resolve, reject) => {
+    waiting.push(() => job().then(resolve, reject).finally(() => { working--; next(); }));
+    next();
+  });
+  let now = ctl;   // whose Stop the questions being asked answer to
+  const done = (file, entry, settings, n) => {
+    let st;
+    try { st = fs.statSync(file); } catch (e) { return false; }
+    const format = path.extname(file).slice(1).toLowerCase();
+    const key = JSON.stringify([file, st.size, st.mtimeMs, entry.path, settings, !!n]);
+    if (known.has(key)) return known.get(key);
+    const by = now;
+    const stopped = () => !!(by && by.stopped);
+    // What a stopped or failed check says is not an answer, so it is not kept.
+    if (!asked.has(key)) asked.set(key, inTurn(async () => !stopped() && isDone(bins, file, entry, settings, format, !!n, by)).then((v) => { if (!stopped()) known.set(key, v); }).finally(() => asked.delete(key)));
+    return false;
+  };
+  done.answered = async (make, by = ctl) => {
+    for (;;) {
+      now = by;
+      const made = make(done);
+      now = ctl;
+      if (!asked.size || (by && by.stopped)) return made;
+      await Promise.all(asked.values());
+    }
+  };
+  return done;
+}
+
 /* --- converting ---------------------------------------------------------- */
 
-function argsFor(item, probe, withPicture) {
+/*
+ * Mixing down can lose the sound: two sides that cancel out, or a channel with no label that the
+ * mix leaves out. When the mix is far quieter than the loudest channel, that channel's number.
+ */
+async function channelToUse(bins, item, probe, ctl) {
+  const to = item.settings.channels;
+  // A labelled surround recording is mixed as its labels say.
+  if (to > 2 || probe.channels <= to || (probe.channels > 2 && probe.channelLayout)) return null;
+  const stats = 'astats=measure_overall=none:measure_perchannel=RMS_level';
+  const r = await ffmpegRun(bins, ['-hide_banner', '-nostdin', '-nostats', '-i', item.input, '-filter_complex',
+    `[0:${probe.audioIndex}]asplit[a][b];[a]${stats}[x];[b]aformat=channel_layouts=${to === 1 ? 'mono' : 'stereo'},${stats}[y]`,
+    '-map', '[x]', '-f', 'null', '-', '-map', '[y]', '-f', 'null', '-'], ctl, 0, () => {});
+  const levels = {};
+  let filter;
+  for (const [, id, level] of r.stderr.matchAll(/Parsed_astats_(\d+) .*?RMS level dB: (\S+)/g)) {
+    filter = levels[id] || (levels[id] = []);
+    filter.push(level === '-inf' ? -Infinity : Number(level));
+  }
+  const [source, mix] = Object.values(levels).sort((a, b) => b.length - a.length);
+  if (!mix) return null;
+  const top = Math.max(...source);
+  // 12 dB: sound on one side only mixes 6 dB down, and that is left as it is.
+  return Math.max(...mix) < top - 12 ? source.indexOf(top) : null;
+}
+
+/* The cover pictures to ask for: all of them, else the first, else none. A format that holds none gets none. */
+function picturesToTry(probe, format) {
+  const all = plan.FORMATS[format].picture ? probe.pictureIndexes || [] : [];
+  return [all, ...(all.length > 1 ? [all.slice(0, 1)] : []), ...(all.length ? [[]] : [])];
+}
+
+/* Tags another container names differently, so they are not lost on the way. */
+function renamed(tags, format) {
+  const add = [];
+  const year = tags.year || tags['wm/year'] || tags.tyer;
+  if (year && !tags.date) add.push('-metadata', `date=${year}`);
+  const lyrics = Object.keys(tags).filter((k) => /^lyrics-/.test(k)).map((k) => tags[k]);
+  if (format === 'm4a' && lyrics.length && !tags.lyrics) add.push('-metadata', `lyrics=${lyrics.join('\n\n')}`);
+  // A field recorder's WAV says the time of day here and the day under `date`; M4A would take the time as today's.
+  if (format === 'm4a' && /^\d\d\D\d\d\D\d\d$/.test(tags.creation_time || '')) {
+    const day = /^(\d{4})\D(\d\d)\D(\d\d)$/.exec(tags.date || '');
+    add.push('-metadata', `creation_time=${day ? `${day[1]}-${day[2]}-${day[3]}T${tags.creation_time.replace(/\D/g, ':')}` : ''}`);
+  }
+  return add;
+}
+
+function argsFor(item, probe, pictures) {
   const fmt = plan.FORMATS[item.format];
   const s = item.settings;
   const a = ['-hide_banner', '-nostdin', '-v', 'error', '-nostats', '-progress', 'pipe:1', '-i', item.input,
     '-map', `0:${probe.audioIndex != null ? probe.audioIndex : 'a:0'}`];
-  if (withPicture) a.push('-map', `0:${probe.pictureIndex}`, '-c:v', 'copy', '-disposition:v:0', 'attached_pic');
+  if (item.channel != null) a.push('-af', s.channels === 1 ? `pan=mono|c0=c${item.channel}` : `pan=stereo|c0=c${item.channel}|c1=c${item.channel}`);
+  for (const i of pictures) a.push('-map', `0:${i}`);
+  if (pictures.length) a.push('-c:v', 'copy', '-disposition:v', 'attached_pic');
   a.push('-map_metadata', probe.tagsOnStream ? `0:s:${probe.audioIndex != null ? probe.audioIndex : 0}` : '0', '-map_chapters', '-1', '-c:a', s.codec);
   if (s.bitrateKbps) a.push('-b:a', `${s.bitrateKbps}k`);
-  a.push('-ac', String(s.channels), '-ar', String(s.sampleRate));
+  a.push(...renamed(probe.tags || {}, item.format), '-ac', String(s.channels), '-ar', String(s.sampleRate));
   if (item.format === 'mp3') a.push('-id3v2_version', '3', '-write_id3v1', '1');
-  if (item.format === 'm4a') a.push('-movflags', '+faststart');
+  // M4A does not say what bit rate was asked for, so the track's name does.
+  if (item.format === 'm4a') a.push('-movflags', '+faststart', '-metadata:s:a:0', `handler_name=SoundHandler ${s.bitrateKbps}k`);
   a.push('-f', fmt.container);
   return a;
 }
@@ -379,9 +552,11 @@ function finalise(tmp, out) {
 }
 
 function ffmpegRun(bins, args, ctl, durationSec, onPercent) {
+  if (ctl.stopped) return Promise.resolve({ code: -1, stderr: '', seconds: 0 });
   return new Promise((resolve) => {
     let stderr = '';
     let buf = '';
+    let reached = 0;
     const child = spawn(bins.ffmpeg, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     ctl.children.add(child);
     child.stdout.on('data', (d) => {
@@ -391,12 +566,13 @@ function ffmpegRun(bins, args, ctl, durationSec, onPercent) {
         const line = buf.slice(0, i); buf = buf.slice(i + 1);
         // out_time_us is microseconds (out_time_ms is the same number, misnamed).
         const m = /^out_time_us=(\d+)/.exec(line);
+        if (m) reached = Number(m[1]) / 1e6;
         if (m && durationSec > 0) onPercent(Math.min(99, (Number(m[1]) / 1e6 / durationSec) * 100));
       }
     });
     child.stderr.on('data', (d) => { stderr += d; if (stderr.length > 8000) stderr = stderr.slice(-8000); });
     child.on('error', (e) => { ctl.children.delete(child); resolve({ code: -1, stderr: e.message }); });
-    child.on('close', (code, signal) => { ctl.children.delete(child); resolve({ code: signal ? -1 : code, stderr, signal }); });
+    child.on('close', (code, signal) => { ctl.children.delete(child); resolve({ code: signal ? -1 : code, stderr, signal, seconds: reached }); });
   });
 }
 
@@ -409,17 +585,10 @@ function setCreatedWindows(file, ms) {
   spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { env: { ...process.env, JM_FILE: file, JM_MS: String(Math.round(ms)) }, windowsHide: true, timeout: 15000 });
 }
 
-function setCreatedMacSetFile(file, ms) {
-  const d = new Date(ms);
-  const p = (n) => String(n).padStart(2, '0');
-  const text = `${p(d.getMonth() + 1)}/${p(d.getDate())}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-  spawnSync('SetFile', ['-d', text, file], { timeout: 15000 });
-}
-
 /**
  * Put the original's dates on the result. Modified everywhere. Created where
  * the system allows: macOS (pulling the birth time back by setting an earlier
- * modified time first, or SetFile if installed) and Windows (PowerShell).
+ * modified time first; no helper program) and Windows (PowerShell).
  * Linux has no way to set it. Returns what happened, never throws.
  */
 function restoreDates(file, entry) {
@@ -437,23 +606,30 @@ function restoreDates(file, entry) {
   const close = () => { try { return Math.abs(fs.statSync(file).birthtimeMs - entry.birthMs) < 2000; } catch (e) { return false; } };
   if (close()) { dates.created = 'kept'; return dates; }
   if (process.platform === 'win32') setCreatedWindows(file, entry.birthMs);
-  else if (process.platform === 'darwin') {
-    setCreatedMacSetFile(file, entry.birthMs);
-    try { fs.utimesSync(file, mtime, mtime); } catch (e) { /* keep going */ }
-  }
   dates.created = close() ? 'kept' : 'not-kept';
   return dates;
 }
 
 /* --- one file ------------------------------------------------------------ */
 
+/* What containers and encoders write about themselves, which is not anybody's tag. */
+const TECHNICAL = /^(encoder|major_brand|minor_version|compatible_brands|handler_name|vendor_id|creation_time|duration|gapless_playback|time_reference|coding_history|umid|encodingsettings|deviceconformancetemplate|isvbr)$|^(itun|com\.|_statistics|number_of_|bps|wmfsdk|wm\/(?!year$))/;
+
+/* The private details a result carries. */
+function keptDetails(tags) {
+  const keys = Object.keys(tags || {});
+  return [['location', /location/], ['title', /^title(-|$)/], ['comment', /^(comment|description)(-|$)/]]
+    .filter(([, is]) => keys.some((k) => is.test(k))).map(([name]) => name);
+}
+
+/* The source's tags that are not in the result, under their own name or the one `renamed` gives them. */
 function tagState(srcTags, outProbe) {
-  const keys = ['title', 'artist', 'album', 'date', 'comment', 'genre', 'track'];
-  const had = keys.filter((k) => srcTags && srcTags[k]);
-  if (!had.length) return 'none-in-source';
+  const had = Object.keys(srcTags || {}).filter((k) => srcTags[k] && !TECHNICAL.test(k) && !(k === 'language' && srcTags[k] === 'und'));
   const out = (outProbe && outProbe.tags) || {};
-  const kept = had.filter((k) => out[k]);
-  return kept.length === had.length ? 'kept' : 'partly';
+  const there = (k) => out[k] || (/^(year|wm\/year|tyer)$/.test(k) && out.date) || (/^lyrics-/.test(k) && out.lyrics);
+  const lost = had.filter((k) => !there(k)).sort();
+  if (lost.length) return { tags: 'partly', tagsLost: lost };
+  return { tags: had.length ? 'kept' : 'none-in-source' };
 }
 
 async function convertOne(bins, item, entry, ctl, onPercent, made) {
@@ -467,16 +643,20 @@ async function convertOne(bins, item, entry, ctl, onPercent, made) {
   // Make the part file first: a folder that will not take it says why here, in the system's own terms.
   try { fs.closeSync(fs.openSync(tmp, 'w')); fs.rmSync(tmp, { force: true }); } catch (err) { throw unwritable(err); }
   const fmt = plan.FORMATS[item.format];
-  const withPicture = !!(probe.hasPicture && fmt.picture && probe.pictureIndex != null);
+  const [first, ...others] = picturesToTry(probe, item.format);
+  let pictures = first;
+
+  const channel = await channelToUse(bins, item, probe, ctl);
 
   const attempt = async (pic) => {
+    pictures = pic;
     try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ }
-    return ffmpegRun(bins, [...argsFor(item, probe, pic), tmp], ctl, probe.durationSec, onPercent);
+    return ffmpegRun(bins, [...argsFor({ ...item, channel }, probe, pic), tmp], ctl, probe.durationSec, onPercent);
   };
 
-  let r = await attempt(withPicture);
+  let r = await attempt(first);
   // A cover picture some muxer will not take must not cost the sound.
-  if (r.code !== 0 && withPicture && !ctl.stopped) r = await attempt(false);
+  for (const fewer of others) if (r.code !== 0 && !ctl.stopped) r = await attempt(fewer);
   if (ctl.stopped) { try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ } throw fail('stopped', 'stopped'); }
   if (r.code !== 0) {
     try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ }
@@ -491,28 +671,41 @@ async function convertOne(bins, item, entry, ctl, onPercent, made) {
 
   // Read it back before it gets its name.
   const check = await probeOne(bins, { path: tmp, ext: fmt.ext });
-  const want = probe.durationSec;
+  let want = probe.durationSec;
   const got = check.ok ? check.durationSec : 0;
-  const tolerance = Math.max(1, want * 0.02);
-  if (!check.ok || (want > 0 && Math.abs(got - want) > tolerance)) {
+  const wrong = () => want > 0 && Math.abs(got - want) > Math.max(1, want * 0.02);
+  if (check.ok && wrong() && lengthIsGuess(item.input, probe.container)) want = (await ffmpegRun(bins, measureArgs(item.input, probe.audioIndex), ctl, 0, () => {})).seconds;
+  // A count that a Stop cut short says nothing about the result.
+  if (ctl.stopped) { try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ } throw fail('stopped', 'stopped'); }
+  if (!check.ok || wrong()) {
     try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ }
     throw fail('short-output', say().t('{name} came out the wrong length, so the result was thrown away.', { name: entry.name }));
   }
 
-  try { finalise(tmp, out); } catch (err) {
-    try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ }
-    throw err.code === 'output-exists' ? err : unwritable(err);
+  // A file that took the name while this one was being made keeps it; this result takes the next number.
+  let kept = out;
+  for (let n = 2; ; n++) {
+    try { finalise(tmp, kept); break; } catch (err) {
+      if (err.code !== 'output-exists') {
+        try { fs.rmSync(tmp, { force: true }); } catch (e) { /* none */ }
+        throw unwritable(err);
+      }
+      kept = path.normalize(plan.numbered(out, n));
+    }
   }
-  const dates = restoreDates(out, entry);
-  const bytes = fs.statSync(out).size;
+  const dates = restoreDates(kept, entry);
+  const bytes = fs.statSync(kept).size;
+  const picturesLost = (probe.pictureIndexes || []).length - pictures.length;
   // What was written, read back: the stream's rate, else the file's, else what was asked for.
   const written = check.bitRate > 0 ? Math.round(check.bitRate / 1000) : item.settings.bitrateKbps;
+  const details = keptDetails(check.tags);
   return {
-    type: 'result', ok: true, input: item.input, output: out, bytes,
+    type: 'result', ok: true, input: item.input, output: kept, bytes,
     format: item.format, quality: item.quality, codec: item.settings.codec,
     bitrateKbps: item.settings.lossless ? null : written, channels: item.settings.channels, sampleRate: item.settings.sampleRate,
     durationSec: got || want, sourceCodec: probe.codec,
-    dates, tags: tagState(probe.tags, check), dryRun: false,
+    dates, ...tagState(probe.tags, check), ...(picturesLost > 0 ? { picturesLost } : {}),
+    ...(details.length ? { kept: details, notes: [plan.keptNote(details)] } : {}), dryRun: false,
   };
 }
 
@@ -533,6 +726,9 @@ async function convert(bins, thePlan, ctl, onEvent = () => {}) {
   let doneDur = 0;
   let ordinal = 0;
   const createdKinds = new Set();
+  const keptNames = new Set();
+  const tagsLost = new Set();
+  let picturesLost = 0;
   const outputDirs = new Set();
 
   onEvent({ type: 'start', total: toConvert.length, totalDurationSec: totalDur });
@@ -561,7 +757,9 @@ async function convert(bins, thePlan, ctl, onEvent = () => {}) {
       if (!entry) throw fail('unreadable', say().t('{name} is no longer in the plan.', { name: base }));
       // Two more refusals, checked at the moment of writing and not only at planning.
       if (inputs.has(path.resolve(item.output).toLowerCase())) throw fail('write-failed', say().t('{output} is one of the files being read, so it was left alone.', { output: path.basename(item.output) }));
-      if (fs.existsSync(item.output)) {
+      const there = fs.existsSync(item.output) && await isDone(bins, item.output, entry, item.settings, item.format, true, ctl);
+      if (ctl.stopped) break;
+      if (there) {
         summary.outputExists++;
         onEvent({ type: 'file-skipped', index: item.index, input: item.input, reason: 'output-exists', message: say().t('{output} is already there, so {name} was not converted again.', { output: path.basename(item.output), name: base }) });
         continue;
@@ -576,15 +774,14 @@ async function convert(bins, thePlan, ctl, onEvent = () => {}) {
       summary.bytesIn += entry.size;
       summary.bytesOut += result.bytes;
       createdKinds.add(result.dates.created);
+      for (const name of result.kept || []) keptNames.add(name);
+      delete result.kept;
+      for (const name of result.tagsLost || []) tagsLost.add(name);
+      picturesLost += result.picturesLost || 0;
       outputDirs.add(path.dirname(item.output));
-      onEvent({ type: 'file-done', index: item.index, input: item.input, output: item.output, bytes: result.bytes, result });
+      onEvent({ type: 'file-done', index: item.index, input: item.input, output: result.output, bytes: result.bytes, result });
     } catch (err) {
       if (err.code === 'stopped') break;
-      if (err.code === 'output-exists') {
-        summary.outputExists++;
-        onEvent({ type: 'file-skipped', index: item.index, input: item.input, reason: 'output-exists', message: err.message });
-        continue;
-      }
       summary.failed++;
       summary.failures.push({ input: item.input, code: err.code || 'encode-failed', message: err.message });
       onEvent({ type: 'file-failed', index: item.index, input: item.input, code: err.code || 'encode-failed', message: err.message });
@@ -599,6 +796,8 @@ async function convert(bins, thePlan, ctl, onEvent = () => {}) {
   for (const d of besideDirs) if (!summary.outputRoots.includes(d)) summary.outputRoots.push(d);
   summary.passedOver = summary.passedOver || 0;
   summary.datesNote = datesNote(createdKinds);
+  summary.keptNote = plan.keptNote([...keptNames]);
+  summary.lostNotes = plan.lostNotes(thePlan.options.to, [...tagsLost].sort(), picturesLost);
   summary.text = plan.summariseText({
     total: items.length, passedOver: summary.passedOver, converted: summary.converted,
     alreadyTarget: summary.alreadyTarget, outputExists: summary.outputExists, failed: summary.failed,
@@ -632,5 +831,5 @@ function datesNote(kinds) {
 
 module.exports = {
   nativePaths,
-  findBinaries, capabilities, exitFor, datesNote, makeControl, scan, inspect, prepare, convert, restoreDates, probeOne, whyUnreadable, whyUnwritable, codeFromFfmpeg, parseProbe, argsFor,
+  findBinaries, capabilities, doneCheck, exitFor, datesNote, makeControl, scan, inspect, prepare, convert, restoreDates, probeOne, whyUnreadable, whyUnwritable, codeFromFfmpeg, parseProbe, argsFor,
 };

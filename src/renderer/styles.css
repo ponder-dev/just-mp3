@@ -51,6 +51,12 @@
 #done-notes[hidden], #plan-notes[hidden] { display: none; }
 #done-notes, #plan-notes { max-height: 9rem; overflow-y: auto; }
 
+/* At the opening size the fields sit a little closer, so a finished run still
+   fits where a Linux computer's own fixed-width type makes the lines taller. */
+@media (max-height: 830px) {
+  #panel-format > div, #panel-place > div { padding-top: 12px; padding-bottom: 12px; }
+}
+
 /* A short window gives the page's own heading up once a file is in; the
    name and the file row are what the person is working with. The settings
    sit a little closer too, so they and the button fit. */

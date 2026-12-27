@@ -16,6 +16,7 @@ const path = require('node:path');
 
 const plan = require('./plan.js');
 const engine = require('./engine.cjs');
+const { switchOn } = require('./kit/options.cjs');
 
 const VERSION = require('../package.json').version;
 const NAME = plan.NAME.command;
@@ -75,24 +76,29 @@ function parseArgs(argv) {
       if (next === undefined || next === '' || (next.startsWith('-') && next !== '-')) throw new UsageError(`${flag} needs a value.`);
       return next;
     };
+    const on = () => switchOn(flag, inline, UsageError);
     switch (flag) {
       case '--to': p.to = value(); break;
       case '--quality': p.quality = value(); break;
       case '--bitrate': p.bitrate = value(); break;
-      case '--beside': p.beside = true; break;
-      case '--again': p.again = true; break;
+      case '--beside': p.beside = on(); break;
+      case '--again': p.again = on(); break;
       case '-o': case '--output': p.output = value(); break;
       case '--loose': p.loose = value(); break;
       case '--existing': p.existing = value(); break;
-      case '--dry-run': p.dryRun = true; break;
-      case '--json': p.json = true; break;
-      case '--progress': p.progress = true; break;
-      case '--quiet': p.quiet = true; break;
+      case '--dry-run': p.dryRun = on(); break;
+      case '--json': p.json = on(); break;
+      case '--progress': p.progress = on(); break;
+      case '--quiet': p.quiet = on(); break;
+      // Read before this; all that is left is that the word after = is one a switch takes.
+      case '--help': case '--version': case '--describe': on(); break;
       default:
         if (flag.startsWith('-') && flag !== '-') throw new UsageError(`I do not know the option ${flag}.`);
         p.inputs.push(flag);
     }
   }
+  // An empty name would mean the folder the command is run in.
+  if (p.inputs.includes('')) throw new UsageError('An empty name is not a file or a folder.');
   if (p.output === '-') throw new UsageError('A folder of files cannot go to stdout. Name a folder with -o, or leave -o out.');
   plan.normaliseOptions({ to: p.to, quality: p.quality, bitrate: p.bitrate, beside: p.beside, again: p.again, output: p.output, looseFiles: p.loose, existingFolder: p.existing });
   if (!p.inputs.length) throw new UsageError(`Give me a file or a folder to convert. For example: ${NAME} "Recordings"`);
@@ -149,7 +155,7 @@ function describe() {
       fields: {
         input: 'path', output: 'path', bytes: 'integer', format: 'string', quality: 'string', codec: 'string',
         bitrateKbps: 'integer|null', channels: 'integer', sampleRate: 'integer', durationSec: 'number', sourceCodec: 'string',
-        dates: 'object {modified: boolean, created: kept|not-kept|unavailable}', tags: 'kept|partly|none-in-source', dryRun: 'boolean',
+        dates: 'object {modified: boolean, created: kept|not-kept|unavailable}', tags: 'kept|partly|none-in-source', tagsLost: 'string[], only when tags is partly', picturesLost: 'integer, only when a cover picture was not kept', notes: 'string[], only when the result carries a location, title or comment: which were kept from the original', dryRun: 'boolean',
       },
     },
     needs: [{ id: 'ffmpeg', kind: 'binary', bundled: true }],
@@ -212,12 +218,13 @@ function installSignals(onSignal) {
 }
 
 async function main(argv) {
-  // Answered first, before anything is looked at.
-  if (argv.includes('--help') || argv.includes('-h')) { process.stdout.write(`${helpText()}\n`); return 0; }
-  if (argv.includes('--version') || argv.includes('-V')) { process.stdout.write(`${VERSION}\n`); return 0; }
-  if (argv.includes('--describe')) { process.stdout.write(`${JSON.stringify(describe(), null, 2)}\n`); return 0; }
+  // Answered first, before anything is looked at. `--json=false` is off here too.
+  const asked = (flag) => argv.some((a) => a === flag || (a.startsWith(`${flag}=`) && /^(true|yes|on|1)$/i.test(a.slice(flag.length + 1))));
+  if (asked('--help') || argv.includes('-h')) { process.stdout.write(`${helpText()}\n`); return 0; }
+  if (asked('--version') || argv.includes('-V')) { process.stdout.write(`${VERSION}\n`); return 0; }
+  if (asked('--describe')) { process.stdout.write(`${JSON.stringify(describe(), null, 2)}\n`); return 0; }
 
-  const json = argv.includes('--json');
+  const json = asked('--json');
   let parsed;
   try { parsed = parseArgs(argv); } catch (err) {
     if (json) {
@@ -257,7 +264,11 @@ async function main(argv) {
   } catch (err) {
     report.error(err.code || 'failed', err.message); report.done(1); return 1;
   }
-  if (signalCode) { report.error('cancelled', 'Stopped.'); report.done(signalCode); return signalCode; }
+  // The window's two sentences, so both say the same of a stopped run.
+  const stopped = (n) => (n
+    ? plan.words().tn(n, 'Stopped. The {n} file finished before that is kept. Nothing half made was left behind.', 'Stopped. The {n} files finished before that are kept. Nothing half made was left behind.')
+    : plan.words().t('Stopped. Nothing half made was left behind.'));
+  if (signalCode) { report.error('cancelled', stopped(0)); report.done(signalCode); return signalCode; }
 
   const lostTop = thePlan.missing.filter((m) => m.top);
   if (lostTop.length) {
@@ -273,6 +284,10 @@ async function main(argv) {
   const onEvent = (ev) => {
     if (ev.type === 'file-done') {
       report.result(ev.result);
+      const r = ev.result;
+      const what = [r.tagsLost && `some tags could not be kept in ${plan.FORMATS[r.format].label}: ${r.tagsLost.join(', ')}.`,
+        r.picturesLost && `${r.picturesLost} cover picture${r.picturesLost > 1 ? 's' : ''} could not be kept in ${plan.FORMATS[r.format].label}.`].filter(Boolean);
+      for (const text of what) report.say(`  ${shown(path.basename(r.input))}: ${text}`);
     } else if (ev.type === 'file-skipped') {
       const item = thePlan.items[ev.index];
       report.skip({ input: item.input, reason: ev.reason, message: ev.message });
@@ -289,13 +304,14 @@ async function main(argv) {
   };
 
   const summary = await engine.convert(bins, thePlan, ctl, onEvent);
-  if (signalCode) { report.error('cancelled', 'Stopped. Nothing half made was left behind.'); report.done(signalCode, { summary: summary.text }); return signalCode; }
+  if (signalCode) { report.error('cancelled', stopped(summary.converted)); report.done(signalCode, { summary: summary.text }); return signalCode; }
   summary.failed += thePlan.missing.length;
   const passed = Object.keys(thePlan.passedOverByExt).length ? ` (${passedOverText(thePlan.passedOverByExt)})` : '';
   const exit = signalCode || engine.exitFor(summary);
   report.say(`${summary.text}${passed && summary.passedOver ? ` Passed over${passed}.` : ''}`);
   if (summary.outputRoots.length) for (const r of summary.outputRoots) report.say(`In: ${r}`);
   if (summary.datesNote) report.say(summary.datesNote);
+  if (summary.keptNote) report.say(summary.keptNote);
   report.done(exit, { summary: summary.text, outputRoots: summary.outputRoots, dryRun: false });
   return exit;
 }

@@ -115,10 +115,13 @@ Item = {
 }
 ```
 
-`buildPlan` never reads the disk except through `exists`. Name clashes inside
+`buildPlan` never reads the disk except through `exists` and `done`. Name clashes inside
 the plan (`a.wav` and `a.flac` both becoming `a.mp3`) become `a.mp3` and
 `a 2.mp3`, compared case-insensitively. A file that is already on disk is
-**never** replaced: that item is a skip with reason `output-exists`.
+**never** replaced. It is a skip with reason `output-exists` only when it is this
+source's result: the source's date and length, and the same format, rate,
+channels, bit rate and tags as this run would write. Otherwise the next number
+is taken. A copy of another file in the same run is skipped the same way.
 
 ### Running
 
@@ -172,7 +175,8 @@ so the window and the command line say the same words.
   which: `dates: { modified: true, created: 'kept' | 'not-kept' | 'unavailable' }`.
 - Tags: title, artist, album, date, comment and the rest ffmpeg carries
   across (`-map_metadata 0`), and a cover picture where the source has one and
-  the target holds one (mp3, m4a, flac). `tags: 'kept' | 'none-in-source' | 'partly'`.
+  the target holds one (mp3, m4a, flac). `tags: 'kept' | 'none-in-source' | 'partly'`, with `tagsLost: [names]` when partly, and
+  `picturesLost: n` when a cover picture was not kept.
 
 ### Safety promises (each has a test)
 

@@ -312,24 +312,53 @@ function alreadyTarget(entry, probe, format) {
   }
 }
 
+/* --- this tool's own copies --------------------------------------------- */
+
+/* ffmpeg signs what it writes; recorders and phones do not. */
+const madeByFfmpeg = (e) => /^lav[fc]/i.test(String((e.probe.tags || {}).encoder || ''));
+const exact = (e) => /^(pcm_|flac$|alac$|ape$|wavpack$)/.test(String(e.probe.codec || ''));
+const inResults = (e) => new RegExp(`\\((${FORMAT_NAMES.join('|')})\\)( \\d+)?/`, 'i').test(posix(e.path));
+const stemKey = (e) => stemOf(e.name).toLowerCase().replace(/ \d+$/, '');
+
+/*
+ * For each file that is this tool's copy of another one in this run, the one it was copied
+ * from: same name, date and length, and it reads as that one converted to its format would.
+ */
+function ownCopies(entries, done) {
+  const byName = new Map();
+  const sounds = entries.filter((e) => e.kind !== 'other' && e.probe && e.probe.ok);
+  for (const e of sounds) byName.set(stemKey(e), [...(byName.get(stemKey(e)) || []), e]);
+  const copies = new Map();
+  for (const f of sounds.filter((e) => madeByFfmpeg(e) && FORMATS[e.ext])) {
+    const from = byName.get(stemKey(f)).find((g) => g !== f
+      && Math.abs(g.mtimeMs - f.mtimeMs) < 2000 && Math.abs(g.probe.durationSec - f.probe.durationSec) <= 0.3
+      && (!madeByFfmpeg(g) || (exact(g) && !exact(f)) || (g.probe.hasVideo && !f.probe.hasVideo) || (inResults(f) && !inResults(g)))
+      && QUALITY_NAMES.some((q) => done(f.path, g, settingsFor(f.ext, q, g.probe))));
+    if (from) copies.set(f, from);
+  }
+  return copies;
+}
+
 /* --- the plan ----------------------------------------------------------- */
 
 /**
  * @param entries  from engine.scan, audio and video ones carrying .probe
  * @param options  as given, normalised here
- * @param env      { exists(absPath) => bool, dirExists(absPath) => bool, caps?: {mp3: bool, ...} }
+ * @param env      { exists(absPath) => bool, dirExists(absPath) => bool, caps?: {mp3: bool, ...},
+ *                   done?(absPath, entry, settings) => bool: is the file there this source's result with these settings }
  */
 function buildPlan(entries, options, env = {}) {
   const o = normaliseOptions(options);
   const exists = env.exists || (() => false);
   const caps = env.caps || null;
+  // With no done() given, whatever is there counts, except a name this plan reads and leaves as it is.
+  const done = env.done || ((file, e, settings, n) => !(n === 1 && held.has(key(file))));
   const f = FORMATS[o.to];
 
   const counts = { total: 0, convert: 0, alreadyTarget: 0, outputExists: 0, passedOver: 0, unreadable: 0, noSound: 0, protected: 0, unsupported: 0 };
   const passedOverByExt = {};
   const items = [];
   const taken = new Set();
-  const claims = new Map();
   const soleFile = entries.length > 0 && entries.every((e) => e.rootKind === 'file') && entries.length === 1;
   const roots = [];
   // A folder of results that is already there is used again, so a stopped run
@@ -359,6 +388,8 @@ function buildPlan(entries, options, env = {}) {
     const kb = key(`${b.root}\u0000${b.rel}`);
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
+
+  const copies = ownCopies(entries, done);
 
   for (const e of ordered) {
     counts.total++;
@@ -404,6 +435,13 @@ function buildPlan(entries, options, env = {}) {
       continue;
     }
 
+    if (copies.has(e)) {
+      item.reason = 'output-exists';
+      item.message = planWords.t('{output} is already there, so {name} was not converted again.', { output: baseOf(copies.get(e).path), name: e.name });
+      counts.outputExists++;
+      continue;
+    }
+
     // Where it goes.
     let dir;
     const relDir = dirOf(e.rel);
@@ -420,20 +458,32 @@ function buildPlan(entries, options, env = {}) {
     }
     const wanted = join(dir, `${stemOf(e.name)}.${f.ext}`);
 
-    // A file already on disk is never replaced; a clash inside this plan is numbered.
-    // Clashing names take numbers in claim order and never from what is on disk,
-    // so the same input gives the same names every time: a second run finds
-    // "name.mp3" and "name 2.mp3" both there and does nothing, not a "name 3".
-    // The input itself sitting in the way (--again, --beside) is a claim too.
-    const k = key(wanted);
-    let n = claims.get(k) || 0;
+    // A file on disk is never replaced. It is "done before" only when done() says it was made
+    // from this source with these settings; anything else in the way, the input itself or a
+    // name another file of this plan has taken moves on to "name 2", "name 3".
+    const settings = settingsFor(o.to, o.quality, probe, o.bitrate);
     let out;
-    do { n++; out = n === 1 ? wanted : numbered(wanted, n); } while (key(out) === key(e.path) || taken.has(key(out)) || (n === 1 && held.has(key(out))));
-    claims.set(k, n);
+    let before = false;
+    for (let n = 1; ; n++) {
+      out = n === 1 ? wanted : numbered(wanted, n);
+      if (key(out) === key(e.path) || taken.has(key(out))) continue;
+      if (exists(out)) {
+        before = done(out, e, settings, n);
+        if (before) break;
+      } else if (!(n === 1 && held.has(key(out)))) break;
+    }
+    // The name is free, but a later number may still be this source's result, the one before it
+    // deleted since. Another source's own name is left to that source.
+    for (let n = 2; !before && exists(numbered(wanted, n)); n++) {
+      const later = numbered(wanted, n);
+      if (key(later) === key(e.path) || taken.has(key(later))) continue;
+      const theirs = stemOf(baseOf(later)).toLowerCase();
+      if (ordered.some((x) => x !== e && x.kind !== 'other' && dirOf(x.path) === dirOf(e.path) && stemOf(x.name).toLowerCase() === theirs)) continue;
+      if (done(later, e, settings, n)) { out = later; before = true; }
+    }
     taken.add(key(out));
 
-    // A file already on disk is never replaced: it is "done before".
-    if (exists(out)) {
+    if (before) {
       item.reason = 'output-exists';
       item.output = out;
       item.message = planWords.t('{output} is already there, so {name} was not converted again.', { output: baseOf(out), name: e.name });
@@ -443,7 +493,7 @@ function buildPlan(entries, options, env = {}) {
 
     item.action = 'convert';
     item.output = out;
-    item.settings = settingsFor(o.to, o.quality, probe, o.bitrate);
+    item.settings = settings;
     item.message = planWords.t('{name} becomes {output}.', { name: e.name, output: baseOf(out) });
     counts.convert++;
   }
@@ -461,6 +511,22 @@ function buildPlan(entries, options, env = {}) {
 }
 
 /* --- words -------------------------------------------------------------- */
+
+/* What a run's results could not hold, summed up: the tags by name, and the cover pictures. */
+function lostNotes(format, tags, pictures) {
+  const label = FORMATS[format].label;
+  return [
+    tags.length ? planWords.t('Some tags could not be kept in {format}: {names}.', { format: label, names: tags.join(', ') }) : '',
+    pictures ? planWords.tn(pictures, '{n} cover picture could not be kept in {format}.', '{n} cover pictures could not be kept in {format}.', { format: label }) : '',
+  ].filter(Boolean);
+}
+
+/* The private details that travelled into a result (the engine's keptDetails), named. */
+function keptNote(kept) {
+  if (!kept.length) return '';
+  const names = { location: planWords.t('location'), title: planWords.t('title'), comment: planWords.t('comment') };
+  return planWords.t('Kept from the original: {names}.', { names: Object.keys(names).filter((n) => kept.includes(n)).map((n) => names[n]).join(', ') });
+}
 
 /** Parts of one sentence, joined the way the words in use join a list. */
 const joinParts = (parts) => parts.reduce((first, second) => planWords.t('{first}, {second}', { first, second }));
@@ -489,6 +555,6 @@ function summariseText(counts, format, { done } = {}) {
 
 module.exports = {
   NAME, FORMATS, FORMAT_NAMES, QUALITIES, QUALITY_NAMES, DEFAULTS, AUDIO_EXT, VIDEO_EXT,
-  LOOSE, EXISTING, MIN_KBPS, MAX_KBPS, classifyExt, classifyName, normaliseOptions, chooseRate, maxKbps, settingsFor, buildPlan, summariseText,
+  LOOSE, EXISTING, MIN_KBPS, MAX_KBPS, classifyExt, classifyName, normaliseOptions, chooseRate, maxKbps, settingsFor, buildPlan, summariseText, keptNote, lostNotes,
   outputRootFor, numbered, useSwitches, dirOf, baseOf, stemOf, join, posix, useWords, words,
 };

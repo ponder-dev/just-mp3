@@ -297,3 +297,14 @@ test('a chosen bitrate takes the place of the preset, held to what the encoder c
   assert.equal(plan.settingsFor('mp3', 'music', { channels: 1, sampleRate: 8000 }, 320).bitrateKbps, 160);
   assert.equal(plan.settingsFor('ogg', 'music', stereo, 32).bitrateKbps, 48);
 });
+
+test('a result under a later number is still found when the one before it is gone', () => {
+  const there = new Set(['/in/Recordings (mp3)/a 2.mp3']);
+  const env = { exists: (p) => there.has(p), done: (p) => p.endsWith('a 2.mp3') };
+  const [item] = plan.buildPlan([entry('a.wav')], {}, env).items;
+  assert.equal(item.reason, 'output-exists');
+  assert.equal(item.output, '/in/Recordings (mp3)/a 2.mp3');
+  // Where "a 2" is another source's own name, its result is left to it.
+  const two = plan.buildPlan([entry('a.wav'), entry('a 2.wav')], {}, env).items;
+  assert.deepEqual(two.map((i) => `${i.rel}:${i.action}`).sort(), ['a 2.wav:skip', 'a.wav:convert']);
+});

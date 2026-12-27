@@ -92,7 +92,6 @@
   "Dark": "Oscuro",
   "Done": "Listo",
   "Done.": "Listo.",
-  "Double-click to put it back to 0": "Doble clic para volver a 0",
   "Drop a video or a folder here": "Suelta aquí un video o una carpeta",
   "Drop it here": "Suéltalo aquí",
   "Drop to use these instead": "Suelta para usar estos en su lugar",
@@ -238,6 +237,11 @@
    "many": "{n} no se pudieron convertir",
    "other": "{n} no se pudieron convertir"
   },
+  "{n} cover picture could not be kept in {format}.|{n} cover pictures could not be kept in {format}.": {
+   "one": "No se pudo conservar {n} imagen de portada en {format}.",
+   "many": "No se pudieron conservar {n} imágenes de portada en {format}.",
+   "other": "No se pudieron conservar {n} imágenes de portada en {format}."
+  },
   "{n} done before|{n} done before": {
    "one": "{n} convertido antes",
    "many": "{n} convertidos antes",
@@ -338,6 +342,7 @@
   "Best": "Máxima",
   "Best: keeps stereo, 256 to 320 kbps.": "Máxima: mantiene el estéreo, de 256 a 320 kbps.",
   "Bitrate": "Tasa de bits",
+  "comment": "comentario",
   "Convert the ones that are already {format} too": "Convertir también los que ya están en {format}",
   "Convert to": "Convertir a",
   "Converting": "Convirtiendo",
@@ -356,10 +361,13 @@
   "it could not be written ({code})": "no se ha podido escribir ({code})",
   "it holds no readable sound": "no contiene audio legible",
   "it is a folder, not a file": "es una carpeta, no un archivo",
+  "it is damaged: it stops part way": "está dañado: se corta a la mitad",
   "it went away while it was being read": "desapareció mientras se estaba leyendo",
   "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "Falta la copia de {name} que incluye Just MP3, así que no puede procesar nada.",
   "Keeps every bit of the sound, so the files are large.": "Conserva todo el sonido sin pérdida, así que los archivos son grandes.",
   "Keeps stereo, at the chosen bitrate.": "Mantiene el estéreo, con la tasa de bits elegida.",
+  "Kept from the original: {names}.": "Se conserva del original: {names}.",
+  "location": "ubicación",
   "Looking at the files": "Revisando los archivos",
   "Looking at what is there…": "Revisando qué hay…",
   "Modified dates kept. Created dates cannot be kept on this system.": "Fechas de modificación conservadas. En este sistema no se pueden conservar las de creación.",
@@ -383,6 +391,7 @@
   "Size went from {from} to {to}.": "El tamaño pasó de {from} a {to}.",
   "Small and mono, at the chosen bitrate.": "Archivo pequeño en mono, con la tasa de bits elegida.",
   "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "Más pequeño que MP3 con la misma calidad. Se reproduce en Apple, Android y la mayoría de reproductores.",
+  "Some tags could not be kept in {format}: {names}.": "Algunas etiquetas no se pudieron conservar en {format}: {names}.",
   "something that is not a folder is in the way": "hay algo en su lugar que no es una carpeta",
   "Sound and video": "Audio y video",
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
@@ -400,6 +409,7 @@
   "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "Esta copia de ffmpeg no puede escribir {format}, así que {name} no se convirtió.",
   "This copy of ffmpeg cannot write it": "Esta copia de ffmpeg no puede escribir este formato",
   "This ffmpeg has no {encoder}, so it cannot write {format}.": "Este ffmpeg no tiene {encoder}, así que no puede escribir {format}.",
+  "title": "título",
   "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "Convierte audio antiguo que nada abre a MP3 u otro formato común, conservando nombres, carpetas, fechas y etiquetas.",
   "Uncompressed and large. Plays anywhere, but holds few tags.": "Sin comprimir y grande. Se reproduce en cualquier sitio, pero admite pocas etiquetas.",
   "Voice": "Voz",
@@ -505,7 +515,6 @@
   "Dark": "Escuro",
   "Done": "Concluído",
   "Done.": "Pronto.",
-  "Double-click to put it back to 0": "Clique duas vezes para voltar a 0",
   "Drop a video or a folder here": "Solte um vídeo ou uma pasta aqui",
   "Drop it here": "Solte aqui",
   "Drop to use these instead": "Solte para usar estes no lugar",
@@ -651,6 +660,11 @@
    "many": "{n} não puderam ser convertidos",
    "other": "{n} não puderam ser convertidos"
   },
+  "{n} cover picture could not be kept in {format}.|{n} cover pictures could not be kept in {format}.": {
+   "one": "Não foi possível manter {n} imagem de capa em {format}.",
+   "many": "Não foi possível manter {n} imagens de capa em {format}.",
+   "other": "Não foi possível manter {n} imagens de capa em {format}."
+  },
   "{n} done before|{n} done before": {
    "one": "{n} já feito antes",
    "many": "{n} já feitos antes",
@@ -751,6 +765,7 @@
   "Best": "Máxima",
   "Best: keeps stereo, 256 to 320 kbps.": "Máxima: mantém o estéreo, 256 a 320 kbps.",
   "Bitrate": "Taxa de bits",
+  "comment": "comentário",
   "Convert the ones that are already {format} too": "Converter também os que já estão em {format}",
   "Convert to": "Converter para",
   "Converting": "Convertendo",
@@ -769,10 +784,13 @@
   "it could not be written ({code})": "não foi possível gravá-lo ({code})",
   "it holds no readable sound": "ele não contém áudio legível",
   "it is a folder, not a file": "é uma pasta, não um arquivo",
+  "it is damaged: it stops part way": "está danificado: é interrompido no meio",
   "it went away while it was being read": "ele sumiu enquanto estava sendo lido",
   "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "A cópia do {name} que vem com o Just MP3 está faltando, então ele não consegue processar nada.",
   "Keeps every bit of the sound, so the files are large.": "Mantém cada detalhe do som, por isso os arquivos são grandes.",
   "Keeps stereo, at the chosen bitrate.": "Mantém o estéreo, na taxa de bits escolhida.",
+  "Kept from the original: {names}.": "Mantido do original: {names}.",
+  "location": "local",
   "Looking at the files": "Analisando os arquivos",
   "Looking at what is there…": "Vendo o que tem aqui…",
   "Modified dates kept. Created dates cannot be kept on this system.": "Datas de modificação mantidas. As datas de criação não podem ser mantidas neste sistema.",
@@ -796,6 +814,7 @@
   "Size went from {from} to {to}.": "O tamanho passou de {from} para {to}.",
   "Small and mono, at the chosen bitrate.": "Pequeno e mono, na taxa de bits escolhida.",
   "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "Menor que MP3 com a mesma qualidade. Toca em Apple, Android e na maioria dos players.",
+  "Some tags could not be kept in {format}: {names}.": "Não foi possível manter algumas tags em {format}: {names}.",
   "something that is not a folder is in the way": "há algo no caminho que não é uma pasta",
   "Sound and video": "Áudio e vídeo",
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
@@ -813,6 +832,7 @@
   "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "Esta cópia do ffmpeg não grava {format}, então {name} não foi convertido.",
   "This copy of ffmpeg cannot write it": "Esta cópia do ffmpeg não grava este formato",
   "This ffmpeg has no {encoder}, so it cannot write {format}.": "Este ffmpeg não tem {encoder}, então não grava {format}.",
+  "title": "título",
   "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "Transforme áudios antigos que nada abre em MP3 ou outro formato comum, mantendo nomes, pastas, datas e tags.",
   "Uncompressed and large. Plays anywhere, but holds few tags.": "Sem compressão e grande. Toca em qualquer lugar, mas guarda poucas tags.",
   "Voice": "Voz",
@@ -918,7 +938,6 @@
   "Dark": "Sombre",
   "Done": "Terminé",
   "Done.": "Terminé.",
-  "Double-click to put it back to 0": "Double-cliquez pour revenir à 0",
   "Drop a video or a folder here": "Déposez une vidéo ou un dossier ici",
   "Drop it here": "Déposez-le ici",
   "Drop to use these instead": "Déposez-les pour les utiliser à la place",
@@ -1064,6 +1083,11 @@
    "many": "{n} n'ont pas pu être convertis",
    "other": "{n} n'ont pas pu être convertis"
   },
+  "{n} cover picture could not be kept in {format}.|{n} cover pictures could not be kept in {format}.": {
+   "one": "{n} pochette n'a pas pu être conservée en {format}.",
+   "many": "{n} pochettes n'ont pas pu être conservées en {format}.",
+   "other": "{n} pochettes n'ont pas pu être conservées en {format}."
+  },
   "{n} done before|{n} done before": {
    "one": "{n} déjà traité",
    "many": "{n} déjà traités",
@@ -1164,6 +1188,7 @@
   "Best": "Meilleure",
   "Best: keeps stereo, 256 to 320 kbps.": "Meilleure : conserve la stéréo, 256 à 320 kbit/s.",
   "Bitrate": "Débit",
+  "comment": "commentaire",
   "Convert the ones that are already {format} too": "Convertir aussi ceux qui sont déjà en {format}",
   "Convert to": "Convertir en",
   "Converting": "Conversion",
@@ -1182,10 +1207,13 @@
   "it could not be written ({code})": "il n’a pas pu être écrit ({code})",
   "it holds no readable sound": "il ne contient aucun son lisible",
   "it is a folder, not a file": "c'est un dossier, pas un fichier",
+  "it is damaged: it stops part way": "fichier endommagé : il s'arrête en cours de route",
   "it went away while it was being read": "il a disparu pendant sa lecture",
   "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "La copie de {name} intégrée à Just MP3 est manquante, l'app ne peut donc rien traiter.",
   "Keeps every bit of the sound, so the files are large.": "Conserve tout le son sans perte, les fichiers sont donc volumineux.",
   "Keeps stereo, at the chosen bitrate.": "Garde la stéréo, au débit choisi.",
+  "Kept from the original: {names}.": "Conservé de l'original : {names}.",
+  "location": "lieu",
   "Looking at the files": "Analyse des fichiers",
   "Looking at what is there…": "Analyse du contenu…",
   "Modified dates kept. Created dates cannot be kept on this system.": "Dates de modification conservées. Les dates de création ne peuvent pas être conservées sur ce système.",
@@ -1209,6 +1237,7 @@
   "Size went from {from} to {to}.": "La taille est passée de {from} à {to}.",
   "Small and mono, at the chosen bitrate.": "Léger et mono, au débit choisi.",
   "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "Plus léger que MP3 à qualité égale. Se lit sur Apple, Android et la plupart des lecteurs.",
+  "Some tags could not be kept in {format}: {names}.": "Certains tags n'ont pas pu être conservés en {format} : {names}.",
   "something that is not a folder is in the way": "quelque chose qui n’est pas un dossier occupe déjà la place",
   "Sound and video": "Audio et vidéo",
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
@@ -1226,6 +1255,7 @@
   "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "Cette copie de ffmpeg ne peut pas écrire en {format}, {name} n'a donc pas été converti.",
   "This copy of ffmpeg cannot write it": "Cette copie de ffmpeg ne peut pas écrire ce format",
   "This ffmpeg has no {encoder}, so it cannot write {format}.": "Ce ffmpeg n'a pas {encoder}, il ne peut donc pas écrire en {format}.",
+  "title": "titre",
   "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "Convertissez les vieux fichiers audio que plus rien n'ouvre en MP3 ou un autre format courant, en gardant noms, dossiers, dates et tags.",
   "Uncompressed and large. Plays anywhere, but holds few tags.": "Non compressé et volumineux. Se lit partout, mais garde peu de tags.",
   "Voice": "Voix",
@@ -1321,7 +1351,6 @@
   "Dark": "Dunkel",
   "Done": "Fertig",
   "Done.": "Fertig.",
-  "Double-click to put it back to 0": "Doppelklicken, um auf 0 zurückzusetzen",
   "Drop a video or a folder here": "Video oder Ordner hier ablegen",
   "Drop it here": "Hier ablegen",
   "Drop to use these instead": "Loslassen, um stattdessen diese zu verwenden",
@@ -1459,6 +1488,10 @@
    "one": "{n} konnte nicht umgewandelt werden",
    "other": "{n} konnten nicht umgewandelt werden"
   },
+  "{n} cover picture could not be kept in {format}.|{n} cover pictures could not be kept in {format}.": {
+   "one": "{n} Coverbild konnte in {format} nicht beibehalten werden.",
+   "other": "{n} Coverbilder konnten in {format} nicht beibehalten werden."
+  },
   "{n} done before|{n} done before": {
    "one": "{n} schon früher erledigt",
    "other": "{n} schon früher erledigt"
@@ -1544,6 +1577,7 @@
   "Best": "Beste",
   "Best: keeps stereo, 256 to 320 kbps.": "Beste: behält Stereo, 256 bis 320 kbit/s.",
   "Bitrate": "Bitrate",
+  "comment": "Kommentar",
   "Convert the ones that are already {format} too": "Auch Dateien umwandeln, die bereits {format} sind",
   "Convert to": "Konvertieren in",
   "Converting": "Wird umgewandelt",
@@ -1562,10 +1596,13 @@
   "it could not be written ({code})": "es konnte nicht geschrieben werden ({code})",
   "it holds no readable sound": "sie enthält keinen lesbaren Ton",
   "it is a folder, not a file": "es ist ein Ordner, keine Datei",
+  "it is damaged: it stops part way": "sie ist beschädigt: sie bricht mittendrin ab",
   "it went away while it was being read": "die Datei ist beim Lesen verschwunden",
   "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "Just MP3 fehlt die eigene Kopie von {name}, daher kann nichts umgewandelt werden.",
   "Keeps every bit of the sound, so the files are large.": "Behält jedes Detail des Tons, daher sind die Dateien groß.",
   "Keeps stereo, at the chosen bitrate.": "Bleibt in Stereo, mit der gewählten Bitrate.",
+  "Kept from the original: {names}.": "Aus dem Original übernommen: {names}.",
+  "location": "Aufnahmeort",
   "Looking at the files": "Dateien werden geprüft",
   "Looking at what is there…": "Inhalt wird geprüft…",
   "Modified dates kept. Created dates cannot be kept on this system.": "Änderungsdaten übernommen. Erstellungsdaten können auf diesem System nicht übernommen werden.",
@@ -1588,6 +1625,7 @@
   "Size went from {from} to {to}.": "Die Größe änderte sich von {from} auf {to}.",
   "Small and mono, at the chosen bitrate.": "Klein und in Mono, mit der gewählten Bitrate.",
   "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "Kleiner als MP3 bei gleicher Qualität. Läuft auf Apple, Android und den meisten Playern.",
+  "Some tags could not be kept in {format}: {names}.": "Einige Tags konnten in {format} nicht beibehalten werden: {names}.",
   "something that is not a folder is in the way": "etwas ist im Weg, das kein Ordner ist",
   "Sound and video": "Audio und Video",
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
@@ -1604,6 +1642,7 @@
   "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "Diese ffmpeg-Version kann kein {format} schreiben, daher wurde {name} nicht umgewandelt.",
   "This copy of ffmpeg cannot write it": "Diese ffmpeg-Version kann das nicht schreiben",
   "This ffmpeg has no {encoder}, so it cannot write {format}.": "Diesem ffmpeg fehlt {encoder}, daher kann es kein {format} schreiben.",
+  "title": "Titel",
   "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "Alte Audiodateien, die nichts mehr öffnet, in MP3 oder ein anderes gängiges Format umwandeln. Namen, Ordner, Daten und Tags bleiben erhalten.",
   "Uncompressed and large. Plays anywhere, but holds few tags.": "Unkomprimiert und groß. Läuft überall, speichert aber nur wenige Tags.",
   "Voice": "Sprache",
@@ -1689,7 +1728,6 @@
   "Dark": "ダーク",
   "Done": "完了",
   "Done.": "完了しました。",
-  "Double-click to put it back to 0": "ダブルクリックで0に戻ります",
   "Drop a video or a folder here": "動画またはフォルダをここにドロップ",
   "Drop it here": "ここにドロップ",
   "Drop to use these instead": "ドロップしてこちらに切り替え",
@@ -1819,6 +1857,9 @@
   "{n} could not be converted|{n} could not be converted": {
    "other": "{n}件を変換できませんでした"
   },
+  "{n} cover picture could not be kept in {format}.|{n} cover pictures could not be kept in {format}.": {
+   "other": "{n}枚のカバー画像は{format}では保持できませんでした。"
+  },
   "{n} done before|{n} done before": {
    "other": "以前に変換済み{n}件"
   },
@@ -1889,6 +1930,7 @@
   "Best": "最高音質",
   "Best: keeps stereo, 256 to 320 kbps.": "最高音質：ステレオのまま、256〜320 kbps。",
   "Bitrate": "ビットレート",
+  "comment": "コメント",
   "Convert the ones that are already {format} too": "すでに{format}のファイルも変換する",
   "Convert to": "変換後の形式",
   "Converting": "変換中",
@@ -1907,10 +1949,13 @@
   "it could not be written ({code})": "書き込めませんでした（{code}）",
   "it holds no readable sound": "読み込める音声が含まれていません",
   "it is a folder, not a file": "ファイルではなくフォルダです",
+  "it is damaged: it stops part way": "ファイルが破損していて、途中で切れています",
   "it went away while it was being read": "読み込み中にファイルが見つからなくなりました",
   "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "Just MP3に同梱の{name}が見つからないため、何も処理できません。",
   "Keeps every bit of the sound, so the files are large.": "音を一切損なわないため、ファイルは大きくなります。",
   "Keeps stereo, at the chosen bitrate.": "ステレオのまま、選んだビットレートで変換します。",
+  "Kept from the original: {names}.": "元のファイルから引き継いだ情報：{names}。",
+  "location": "位置情報",
   "Looking at the files": "ファイルを確認中",
   "Looking at what is there…": "内容を確認しています…",
   "Modified dates kept. Created dates cannot be kept on this system.": "更新日時を保持しました。このシステムでは作成日時を保持できません。",
@@ -1932,6 +1977,7 @@
   "Size went from {from} to {to}.": "サイズは{from}から{to}になりました。",
   "Small and mono, at the chosen bitrate.": "モノラルで小さいサイズに、選んだビットレートで変換します。",
   "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "同じ音質ならMP3より小さくなります。AppleやAndroid、ほとんどのプレーヤーで再生できます。",
+  "Some tags could not be kept in {format}: {names}.": "一部のタグは{format}では保持できませんでした：{names}。",
   "something that is not a folder is in the way": "フォルダではないものが同じ場所にあります",
   "Sound and video": "音声と動画",
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
@@ -1947,6 +1993,7 @@
   "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "このffmpegでは{format}を書き出せないため、{name}は変換しませんでした。",
   "This copy of ffmpeg cannot write it": "このffmpegではこの形式を書き出せません",
   "This ffmpeg has no {encoder}, so it cannot write {format}.": "このffmpegには{encoder}がないため、{format}を書き出せません。",
+  "title": "タイトル",
   "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "どのアプリでも開けない古い音声を、MP3などの一般的な形式に変換します。名前、フォルダ、日付、タグはそのまま保ちます。",
   "Uncompressed and large. Plays anywhere, but holds few tags.": "非圧縮で大きめです。どこでも再生できますが、タグはあまり保存できません。",
   "Voice": "ボイス",

@@ -1,0 +1,7 @@
+{
+  "main": ["chosen", "family", "binaries", "cut-off", "options"],
+  "page": ["segmented", "notes", "tabs", "utility"],
+  "scripts": ["ensure-icon.cjs", "linux-after-pack.cjs", "make-licenses.mjs", "fetch-ffmpeg.mjs"],
+  "ffmpeg": {"check": "src/buildcheck.cjs"},
+  "licences": {"doc": true}
+}

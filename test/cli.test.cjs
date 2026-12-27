@@ -64,7 +64,7 @@ test('a real run: results, partial exit 3, the summary, and the dates kept', () 
 });
 
 test('the same run again does nothing new and exits as the broken file says', () => {
-  const r = run(['Recordings', '--json']);
+  const r = run(['Recordings', '--quality', 'voice', '--json']);
   assert.equal(r.lines.filter((l) => l.type === 'result').length, 0);
   assert.equal(r.lines.filter((l) => l.type === 'skip' && l.reason === 'output-exists').length, 2);
 });
@@ -98,11 +98,18 @@ test('-o puts everything in one folder and keeps the sub-folders', () => {
 
 test('several inputs of different kinds in one go', () => {
   const a = tone(path.join(dir, 'multi', 'x.wav'));
-  const r = run([a, 'Recordings', '--dry-run', '--json']);
+  const r = run([a, 'Recordings', '--quality', 'voice', '--dry-run', '--json']);
   assert.equal(r.status, 0);
   assert.deepEqual(r.lines.filter((l) => l.type === 'result').map((l) => path.relative(dir, l.output).split(path.sep).join('/')), ['multi/multi (mp3)/x.mp3']);
   assert.ok(r.lines.some((l) => l.type === 'skip' && l.reason === 'output-exists'), 'the folder from the earlier run is not replaced');
   assert.equal(r.lines.at(-1).outputRoots.length, 2);
+});
+
+test('without --json, a tag or cover that could not be kept is named', () => {
+  const src = tone(path.join(dir, 'named', 'a.flac'), { args: ['-metadata', 'composer=C', '-metadata', 'title=T'] });
+  const r = run([src, '--to', 'wav']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /a\.flac: some tags could not be kept in WAV: composer\./);
 });
 
 test('an input that is not there is exit 2 and nothing is written', () => {
@@ -168,4 +175,31 @@ test('--bitrate writes that bitrate, is in the help and --describe, and nonsense
     assert.match(bad.stderr, /bitrate/, args.join(' '));
   }
   assert.deepEqual(walk(dir), before);
+});
+
+test('a title, a comment and a location that travel are named once for the run', () => {
+  const d = path.join(dir, 'private');
+  const tags = ['-metadata', 'title=Call', '-metadata', 'comment=ours', '-metadata', 'location=+10.0+020.0/', '-metadata', 'artist=A'];
+  tone(path.join(d, 'a.flac'), { args: tags });
+  tone(path.join(d, 'b.flac'), { args: tags });
+  tone(path.join(d, 'c.flac'), { args: ['-metadata', 'artist=A', '-metadata', 'album=B', '-metadata', 'track=1'] });
+  const line = 'Kept from the original: location, title, comment.';
+  const plain = run(['private']);
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(plain.stderr.split(line).length, 2, plain.stderr);
+  const json = run(['private', '--to', 'ogg', '--json']).lines.filter((l) => l.type === 'result');
+  assert.deepEqual(json.map((l) => l.notes), [[line], [line], undefined]);
+});
+
+test('a stopped run says how many finished files are kept', { skip: process.platform === 'win32' }, async () => {
+  const d = path.join(dir, 'stopping');
+  tone(path.join(d, 'a.wav'), { seconds: 1 });
+  tone(path.join(d, 'b.wav'), { seconds: 1800, channels: 2 });
+  const child = require('node:child_process').spawn(process.execPath, [CLI, 'stopping'], { cwd: dir });
+  let err = '';
+  child.stderr.on('data', (x) => { err += x; });
+  child.stdout.once('data', () => child.kill('SIGINT'));
+  const code = await new Promise((r) => child.on('close', r));
+  assert.equal(code, 130, err);
+  assert.match(err, /Stopped\. The 1 file finished before that is kept\. Nothing half made was left behind\./);
 });

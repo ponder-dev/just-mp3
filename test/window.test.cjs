@@ -1,5 +1,6 @@
 'use strict';
 process.env.KIT_NO_EXTERNAL = '1';   // never the person's real browser: the kit's guard records every external open instead
+const { fitCheck } = require('../scripts/kit/window-test.cjs');   // before main: this is what puts the guard in
 
 /*
  * BRIDGE, below, is the only per-tool part of this file. Everything else is
@@ -31,6 +32,15 @@ const fs = require('node:fs');
 // tool's test, and two runs at once never share a profile.
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), path.basename(path.resolve(__dirname, '..')) + '-window-test-'));
 app.setPath('userData', profile);
+// Windows can hold a file for a moment after it is closed: tried again, and a folder left over fails nothing.
+function removeQuietly(dir) {
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (err) {
+    // Said, not failed: it may mean the app still holds a file open, which is worth knowing.
+    let left = [];
+    try { left = fs.readdirSync(dir, { recursive: true }).slice(0, 5); } catch { /* gone after all */ }
+    console.log('note: could not remove a test folder (' + err.code + '), left: ' + JSON.stringify(left));
+  }
+}
 process.on('exit', () => { try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* left for the system's temp clean-up */ } });
 
 // The real handlers and the real window options, so this checks the window
@@ -42,8 +52,8 @@ process.env.JUST_TEST_NO_WINDOW = '1';
 // been fetched into vendor/ yet; the packed app never is.
 process.env.JUSTMP3_FFMPEG_ON_PATH = '1';
 const main = require('../src/main.cjs');
-if (!require('electron').shell.openExternal.kitGuard) throw new Error('shell.openExternal is not guarded, so a click in this test could open the real browser (KIT_NO_EXTERNAL and the kit guard in src/kit/window.cjs)');
-const { dress, fitCheck } = require('../src/kit/window.cjs');
+if (!require('electron').shell.openExternal.kitGuard) throw new Error('shell.openExternal is not guarded, so a click in this test could open the real browser (KIT_NO_EXTERNAL and the kit guard in scripts/kit/window-test.cjs)');
+const { dress } = require('../src/kit/window.cjs');
 main.registerHandlers();
 
 const ROOT = path.join(__dirname, '..');
@@ -188,7 +198,7 @@ async function checkMediaScheme() {
   } catch (err) {
     problems.push('media scheme: ' + err.message);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    removeQuietly(dir);
   }
 }
 
@@ -526,6 +536,12 @@ async function checkTheWindow(win) {
         const was = tabs.length ? await js(`(document.querySelector('.k-settings-tabs [aria-selected="true"]') || {}).id || null`) : null;
         for (const id of tabs.length ? tabs : [null]) {
           if (id) { await js(`document.getElementById(${JSON.stringify(id)}).click()`); await new Promise((r) => setTimeout(r, 120)); }
+          // Measured with the page at its end: where a glide to the card stops, just in view or further, differs by computer.
+          for (let last = null, still = 0, n = 0; still < 4 && n < 100; n++) {
+            const top = await js(`(() => { document.getElementById('app').scrollTo({ top: 1e6, behavior: 'instant' }); return document.getElementById('run').getBoundingClientRect().top; })()`);
+            still = top === last ? still + 1 : 0; last = top;
+            await new Promise((r) => setTimeout(r, 100));
+          }
           for (const line of await probe()) problems.push(`with the done card in place at ${w}x${h}${id ? ' ' + id : ''}: ${line}`);
         }
         if (was) await js(`document.getElementById(${JSON.stringify(was)}).click()`);
@@ -540,6 +556,7 @@ async function checkTheWindow(win) {
     // the line, to keep the card clear of the footer.
     if (made.where !== (made.short ? '' : `Written to ${out}`)) problems.push('where the copies went is wrong: ' + made.where + (made.short ? ' (short window)' : ''));
     if (made.reveal !== 'Show me the folder') problems.push('the reveal button should say Show me the folder: ' + made.reveal);
+    if (!made.notes.includes('Kept from the original: title.')) problems.push('the title that travelled should be named: ' + made.notes.join(' | '));
     if (!made.notes.some((n) => /^Modified dates kept/.test(n))) problems.push('the dates note is missing: ' + made.notes.join(' | '));
     if (!made.notes.some((n) => /^broken\.wma: /.test(n))) problems.push('the failure should be named with its reason: ' + made.notes.join(' | '));
     if (list(out).join(',') !== 'first call.mp3,may,may/second.mp3,may/third.mp3') problems.push('the new folder holds the wrong things: ' + list(out).join(', '));
@@ -554,6 +571,12 @@ async function checkTheWindow(win) {
     await snap('5-done');
     await fits('done');
 
+    // Convert pressed again, the run still on screen: what the command line says of a second run, and no error.
+    await js(`document.getElementById('go').click()`);
+    await until(`document.querySelector('#run .k-run-done-title') && document.querySelector('#run .k-run-done-title').textContent === 'Nothing was converted' || document.getElementById('run').dataset.state === 'failed'`);
+    const pressed = await js(`({ state: document.getElementById('run').dataset.state, detail: ${q('#run .k-run-done-detail')}.textContent })`);
+    if (pressed.state !== 'done' || !/^5 files: 1 already MP3, 3 done before, 1 could not be converted\./.test(pressed.detail)) problems.push('a second press of Convert should say what was done before: ' + JSON.stringify(pressed));
+
     // Start again goes back to the drop zone with nothing else showing.
     await js(`document.getElementById('again-run').click()`);
     const reset = await js(`(() => { ${seen} return seen(${q('#start .k-zone')}) && !seen(document.getElementById('ready')) && document.getElementById('run').dataset.state === 'idle'; })()`);
@@ -566,6 +589,15 @@ async function checkTheWindow(win) {
     if (!/3 done before/.test(twice)) problems.push('a second go should say what was done before: ' + twice);
     const goTwice = await js(`document.getElementById('go').disabled`);
     if (!goTwice) problems.push('with everything already done there is nothing to convert, so the button should be off');
+    // A result that only a later number has, the first one deleted: still done before.
+    fs.renameSync(path.join(out, 'first call.mp3'), path.join(out, 'first call 2.mp3'));
+    await js(`document.getElementById('place-beside').click()`);
+    await until(`document.getElementById('place-hint').textContent.startsWith('Each copy goes')`);
+    await js(`document.getElementById('place-new').click()`);
+    await until(`document.getElementById('place-hint').textContent.startsWith('Into')`);
+    await until(`document.getElementById('note').textContent.includes('done before')`);
+    const later = await text('#note');
+    if (!/3 done before/.test(later)) problems.push('a result under a later number should count as done before: ' + later);
 
     // Stop part way: a long file, so it is still going when Cancel is pressed.
     // No half-made file and no new folder is left, and the settings come back.
@@ -596,11 +628,55 @@ async function checkTheWindow(win) {
     if (list(base).some((f) => /^Long \(mp3\)/.test(f))) problems.push('a stopped run left something behind: ' + list(base).join(', '));
     if (list(big).join(',') !== bigBefore.join(',')) problems.push('the folder that was read was changed by a stop: ' + list(big).join(', '));
     await snap('6-stopped');
+
+    // The stopped line is about that run: another setting brings the estimate back.
+    await js(`document.getElementById('quality-music').click()`);
+    await until(`document.getElementById('note').textContent.startsWith('1 file')`);
+    if (!/^1 file: 1 will be converted\.$/.test(await text('#note'))) problems.push('a changed setting after Cancel should show the estimate: ' + await text('#note'));
+
+    // A tag the new format cannot hold is said on the done card, as the command line says it.
+    const liner = path.join(base, 'Liner');
+    fs.mkdirSync(liner);
+    ffmpeg(['-f', 'lavfi', '-i', 'sine=duration=1', '-metadata', 'composer=A Writer', path.join(liner, 'song.flac')]);
+    await drop([liner]);
+    await until(`!document.getElementById('ready').hidden && document.getElementById('note').textContent.startsWith('1 file')`);
+    await js(`document.getElementById('to-wav').click()`);
+    await until(`document.getElementById('note').textContent.includes('will be converted') && document.querySelector('#format [aria-pressed=true]').textContent === 'WAV'`);
+    await js(`new Promise((r) => setTimeout(r, 300)).then(() => document.getElementById('go').click())`);
+    await until(`document.getElementById('run').dataset.state === 'done'`);
+    const lost = await js(`[...document.querySelectorAll('#done-notes li')].map((n) => n.textContent)`);
+    if (!lost.includes('Some tags could not be kept in WAV: composer.')) problems.push('a tag that could not be kept should be said: ' + lost.join(' | '));
+    await js(`document.getElementById('to-mp3').click()`);
+
+    // Cancel while Convert is still looking at what is already there: nothing is converted.
+    const many = path.join(base, 'Many');
+    const manyOut = path.join(base, 'Many (mp3)');
+    fs.mkdirSync(many);
+    ffmpeg(['-f', 'lavfi', '-i', 'sine=duration=1', path.join(many, 'm00.wav')]);
+    for (let i = 1; i < 40; i++) fs.copyFileSync(path.join(many, 'm00.wav'), path.join(many, `m${String(i).padStart(2, '0')}.wav`));
+    await drop([many]);
+    await until(`!document.getElementById('ready').hidden && document.getElementById('note').textContent.startsWith('40 files')`);
+    // Made meanwhile from the command line, all but the last: Convert has to look at each.
+    const { main: commandLine } = require('../src/cli.cjs');
+    const say = [process.stdout.write, process.stderr.write];
+    process.stdout.write = process.stderr.write = () => true;
+    const signals = ['SIGHUP', 'SIGINT', 'SIGTERM'].map((s) => [s, process.listeners(s)]);
+    try { await commandLine([many, '--quiet']); } finally {
+      [process.stdout.write, process.stderr.write] = say;
+      for (const [s, had] of signals) for (const l of process.listeners(s)) if (!had.includes(l)) process.removeListener(s, l);
+    }
+    const last = path.join(manyOut, 'm39.mp3');
+    fs.rmSync(last);
+    await js(`(() => { document.getElementById('go').click(); document.getElementById('cancel').click(); })()`);
+    await until(`document.getElementById('run').dataset.state !== 'working'`);
+    await new Promise((r) => setTimeout(r, 500));
+    const early = await js(`({ run: document.getElementById('run').dataset.state, note: document.getElementById('note').textContent })`);
+    if (early.run !== 'idle' || early.note !== 'Stopped. Nothing half made was left behind.' || fs.existsSync(last)) problems.push('Cancel before the converting began should convert nothing: ' + JSON.stringify({ ...early, made: fs.existsSync(last) }));
   } catch (err) {
     problems.push('driving the window: ' + (err && err.stack || err));
   } finally {
     try { cdp.detach(); } catch (e) { /* already detached */ }
-    fs.rmSync(base, { recursive: true, force: true });
+    removeQuietly(base);
   }
 }
 
@@ -702,7 +778,7 @@ async function checkYourTurn(win) {
     problems.push('turn: ' + err.message);
   } finally {
     if (!win.isDestroyed()) { await win.loadFile(path.join(RENDERER, 'index.html')); await wait(500); }
-    fs.rmSync(root, { recursive: true, force: true });
+    removeQuietly(root);
   }
 }
 
@@ -771,7 +847,7 @@ async function checkLanguageSwitch(win) {
     problems.push('language switch: ' + (err && err.stack || err));
   } finally {
     try { cdp.detach(); } catch (e) { /* already detached */ }
-    fs.rmSync(base, { recursive: true, force: true });
+    removeQuietly(base);
   }
 }
 
@@ -929,4 +1005,5 @@ app.whenReady().then(async () => {
   app.exit(problems.length ? 1 : 0);
 });
 
-setTimeout(() => { console.error('timed out'); app.exit(2); }, 120000);
+// Windows build machines are slow: the whole run takes well over two minutes there.
+setTimeout(() => { console.error(['timed out', ...problems].join('\n  ')); app.exit(2); }, process.platform === 'win32' ? 600000 : 120000);

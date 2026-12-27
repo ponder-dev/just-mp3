@@ -2,7 +2,7 @@
 
 /*
  * What an ffmpeg build must be able to write for this tool to ship it, read
- * from its configure line. Used by scripts/fetch-ffmpeg.mjs; kept here so a
+ * from its configure line. Used by scripts/kit/fetch-ffmpeg.mjs; kept here so a
  * test can run it without downloading anything.
  */
 

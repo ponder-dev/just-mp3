@@ -2,8 +2,8 @@
   "_about": {
     "language": "Japanese",
     "machine": true,
-    "date": "2026-12-22",
-    "run": 127,
+    "date": "2026-12-26",
+    "run": 157,
     "glossary": 2,
     "note": "Machine translated, checked back by a second reading. Corrections welcome."
   },
@@ -24,6 +24,9 @@
   },
   "{n} could not be converted|{n} could not be converted": {
     "other": "{n}件を変換できませんでした"
+  },
+  "{n} cover picture could not be kept in {format}.|{n} cover pictures could not be kept in {format}.": {
+    "other": "{n}枚のカバー画像は{format}では保持できませんでした。"
   },
   "{n} done before|{n} done before": {
     "other": "以前に変換済み{n}件"
@@ -95,6 +98,7 @@
   "Best": "最高音質",
   "Best: keeps stereo, 256 to 320 kbps.": "最高音質：ステレオのまま、256〜320 kbps。",
   "Bitrate": "ビットレート",
+  "comment": "コメント",
   "Convert the ones that are already {format} too": "すでに{format}のファイルも変換する",
   "Convert to": "変換後の形式",
   "Converting": "変換中",
@@ -113,10 +117,13 @@
   "it could not be written ({code})": "書き込めませんでした（{code}）",
   "it holds no readable sound": "読み込める音声が含まれていません",
   "it is a folder, not a file": "ファイルではなくフォルダです",
+  "it is damaged: it stops part way": "ファイルが破損していて、途中で切れています",
   "it went away while it was being read": "読み込み中にファイルが見つからなくなりました",
   "Just MP3's own copy of {name} is missing, so it cannot work on anything.": "Just MP3に同梱の{name}が見つからないため、何も処理できません。",
   "Keeps every bit of the sound, so the files are large.": "音を一切損なわないため、ファイルは大きくなります。",
   "Keeps stereo, at the chosen bitrate.": "ステレオのまま、選んだビットレートで変換します。",
+  "Kept from the original: {names}.": "元のファイルから引き継いだ情報：{names}。",
+  "location": "位置情報",
   "Looking at the files": "ファイルを確認中",
   "Looking at what is there…": "内容を確認しています…",
   "Modified dates kept. Created dates cannot be kept on this system.": "更新日時を保持しました。このシステムでは作成日時を保持できません。",
@@ -138,6 +145,7 @@
   "Size went from {from} to {to}.": "サイズは{from}から{to}になりました。",
   "Small and mono, at the chosen bitrate.": "モノラルで小さいサイズに、選んだビットレートで変換します。",
   "Smaller than MP3 for the same quality. Plays on Apple and Android, and most players.": "同じ音質ならMP3より小さくなります。AppleやAndroid、ほとんどのプレーヤーで再生できます。",
+  "Some tags could not be kept in {format}: {names}.": "一部のタグは{format}では保持できませんでした：{names}。",
   "something that is not a folder is in the way": "フォルダではないものが同じ場所にあります",
   "Sound and video": "音声と動画",
   "Stopped. The {n} file finished before that is kept. Nothing half made was left behind.|Stopped. The {n} files finished before that are kept. Nothing half made was left behind.": {
@@ -153,6 +161,7 @@
   "This copy of ffmpeg cannot write {format}, so {name} was not converted.": "このffmpegでは{format}を書き出せないため、{name}は変換しませんでした。",
   "This copy of ffmpeg cannot write it": "このffmpegではこの形式を書き出せません",
   "This ffmpeg has no {encoder}, so it cannot write {format}.": "このffmpegには{encoder}がないため、{format}を書き出せません。",
+  "title": "タイトル",
   "Turn old audio nothing will open into MP3 or another common format, keeping names, folders, dates and tags.": "どのアプリでも開けない古い音声を、MP3などの一般的な形式に変換します。名前、フォルダ、日付、タグはそのまま保ちます。",
   "Uncompressed and large. Plays anywhere, but holds few tags.": "非圧縮で大きめです。どこでも再生できますが、タグはあまり保存できません。",
   "Voice": "ボイス",

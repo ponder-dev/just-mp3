@@ -179,6 +179,7 @@ async function lookAt(paths) {
   if (busy || !paths || !paths.length) return;
   busy = true;
   stopped = false;
+  stoppedNote = '';
   el('ready').hidden = true;
   fillNotes(el('done-notes'), []);
   run.reset();
@@ -340,8 +341,10 @@ function duration(sec) {
     : tn(Math.round(h), '{n} hour', '{n} hours');
 }
 
-async function replan() {
+// keep: the plan made again because of a stop, whose line stays. A change of settings brings back the estimate.
+async function replan(keep) {
   if (busy) return;
+  if (!keep) stoppedNote = '';
   const mine = ++asked;
   try {
     const info = await api.replan({ ...choice });
@@ -434,7 +437,7 @@ function stop() {
     : t('Stopped. Nothing half made was left behind.');
   run.reset();
   // The folder may now hold finished copies, so the plan is made again.
-  replan();
+  replan(true);
 }
 
 /* --- done --------------------------------------------------------------- */
@@ -468,6 +471,7 @@ function done(f) {
 
   const lines = [];
   if (f.converted && f.datesNote) lines.push(f.datesNote);
+  lines.push(...(f.notes || []));
   for (const failure of f.failures) lines.push(`${failure.name}: ${failure.message}`);
   if (f.moreFailures) lines.push(t('And {n} more that could not be converted.', { n: Kit.num(f.moreFailures) }));
   fillNotes(el('done-notes'), lines);

@@ -118,7 +118,7 @@ rerun test (the default).
 Beside mode and a name another source of the same format already holds
 (`--to wav --beside` with `call 01.wav` and `call 01.m4a`): a file already in
 the target format keeps its name and claims it, so the m4a is a clash and
-becomes `call 01 2.wav`. A rerun adds nothing: a number that is already on
-disk is "done before", as everywhere else. Test: `beside a clash with another
+becomes `call 01 2.wav`. A rerun adds nothing: the result already on disk is
+"done before", as everywhere else. Test: `beside a clash with another
 source ...` and, in plan.test.cjs, `a file already in the target format
 claims its own name ...`.

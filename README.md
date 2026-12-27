@@ -85,16 +85,16 @@ formats the ffmpeg it found cannot write.
 
 | System | Modified | Created |
 |---|---|---|
-| macOS | kept | kept (the birth time is pulled back by setting the modified time earlier first, and `SetFile` is used if it is installed) |
+| macOS | kept | kept when it is the earlier of the two (the birth time is pulled back by setting the modified time earlier first) |
 | Windows | kept | kept (set through PowerShell) |
 | Linux | kept | cannot be set; the result says `unavailable` |
 
 A created date that is later than the modified date (a file that was copied)
-cannot be restored on macOS without `SetFile`; the result says `not-kept`.
+cannot be restored on macOS; the result says `not-kept`.
 
 ## Licence
 
-Built with kit 1.5.1, the parts every Just tool shares (the start screen, the
+Built with kit 1.9.0, the parts every Just tool shares (the start screen, the
 run, the footer, the folder intake), from PonderDev's tools workshop. The app's
 licences page says the same.
 

@@ -67,7 +67,7 @@ test('--describe is the shared schema and matches --help', () => {
 test('usage errors exit 2, as JSON under --json, with a done line', () => {
   const cases = [
     ['--bogus'], [], ['pile', '--to'], ['pile', '--to', 'wma'], ['pile', '--quality', 'loud'], ['pile', '-o', ''],
-    ['pile', '-o', '-'], ['pile', '--beside', '-o', 'x'], ['pile', '-q'],
+    ['pile', '-o', '-'], ['pile', '--beside', '-o', 'x'], ['pile', '-q'], [''], ['pile', ''], ['pile', '--beside=maybe'],
   ];
   for (const args of cases) {
     const r = run([...args, '--json']);
@@ -79,6 +79,17 @@ test('usage errors exit 2, as JSON under --json, with a done line', () => {
     assert.equal(r.lines.at(-1).type, 'done');
     assert.equal(r.lines.at(-1).exit, 2);
   }
+});
+
+test('an on/off option written =false or =no is off, and =true is on', () => {
+  const before = walk(dir);
+  const on = run(['pile', '--dry-run=true', '--json=yes', '--beside']);
+  const off = run(['pile', '--dry-run', '--json', '--beside=false', '--again=no', '--help=false']);
+  assert.deepEqual([on.status, off.status], [0, 0], off.stderr + on.stderr);
+  assert.ok(off.lines.filter((l) => l.type === 'result').every((l) => path.dirname(l.output) !== path.dirname(l.input)), 'not beside');
+  assert.ok(on.stdout.startsWith('{'));
+  assert.equal(run(['pile', '--dry-run', '--json=false']).stdout.includes('"type"'), false);
+  assert.deepEqual(walk(dir), before);
 });
 
 test('-o naming a file, or the input itself, is refused before anything starts', () => {

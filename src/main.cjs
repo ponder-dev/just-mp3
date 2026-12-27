@@ -3,8 +3,8 @@
 /*
  * The wiring, and nothing else.
  *
- * Lifecycle, window options, the licences window, reveal, open-site, the media
- * scheme, and then Just MP3's own handlers at the bottom. Everything this app
+ * Lifecycle, window options, reveal, open-site, and then Just MP3's own
+ * handlers at the bottom. Everything this app
  * decides is in src/plan.js and everything it does is in src/engine.cjs,
  * neither of which knows Electron exists, so src/cli.cjs is a wrapper rather
  * than a second implementation and the two cannot drift apart.
@@ -20,13 +20,14 @@
  * ponderdev.com, from hardcoded handlers that take no arguments.
  */
 
-const { app, BrowserWindow, screen, ipcMain, dialog, shell, protocol, session } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 // The frame: a dark title bar of the app's own on Windows and Linux, the traffic lights on a Mac.
-const { frame, dress } = require('./kit/window.cjs');
+const { frame, dress, fitToScreen, openLicences } = require('./kit/window.cjs');
+// The one scheme the page may read chosen files through, and the wall around it.
+const { chosenFiles } = require('./kit/chosen.cjs');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
-const { Readable } = require('node:stream');
 
 const plan = require('./plan.js');
 const engine = require('./engine.cjs');
@@ -56,7 +57,6 @@ family({ ipcMain, shell });
 let win = null;
 // The flow the window was opened for, if any (set in registerHandlers, before the first window).
 let beltTurn = null;
-let licenceWindow = null;
 
 // The tool's own version, from its package.json, for the start screen. Not
 // app.getVersion(): run by a test or a harness, Electron reports its own.
@@ -89,131 +89,20 @@ function send(channel, payload) {
 
 /* --- serving the files to the page ------------------------------------- */
 
-/*
- * The page is loaded from disk and has to be able to show what the person
- * using the app picked, so something has to bridge the two. The tempting
- * shortcut is webSecurity: false, which lets any page read any file and is not
- * a shortcut, it is turning the wall off. Instead there is one scheme, and it
- * serves exactly the files that were chosen in the file dialog or dropped on
- * the window.
- *
- * The allowlist is the whole point. A protocol handler that will stream any
- * absolute path is a file read primitive dressed up as a convenience, so this
- * one resolves symlinks at both ends and refuses anything it was not handed.
- */
-const MEDIA_SCHEME = 'justmp3-media';
-const allowed = new Set();
-
-// Registered before the app is ready, which is the only time this can happen.
-// standard so relative URLs and origins behave, secure so the page is not
-// downgraded to mixed content, supportFetchAPI and stream so a <video> or an
-// <audio> can ask for byte ranges and seek.
-protocol.registerSchemesAsPrivileged([{
-  scheme: MEDIA_SCHEME,
-  privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
-}]);
-
 // Just MP3 shows names, not pictures or players, so the page never asks the
 // scheme for a file. It stays registered and refusing, as in the other tools,
 // because the window test watches it refuse anything that was not chosen.
-const MEDIA_TYPES = {
-  '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
-  '.ogg': 'audio/ogg', '.flac': 'audio/flac',
-};
-
-/** Add picked files to the set the media scheme will serve. */
-function allowMedia(paths) {
-  for (const p of paths) {
-    try {
-      allowed.add(fs.realpathSync(path.resolve(p)));
-    } catch (err) {
-      // A file that cannot be resolved cannot be served either, so there is
-      // nothing to record and nothing to report here.
-    }
-  }
-  return paths;
-}
-
-/** Throws unless every path came out of the file dialog or a drop. */
-function requireAllowed(paths) {
-  for (const p of paths) {
-    let real;
-    try {
-      real = fs.realpathSync(path.resolve(p));
-    } catch (err) {
-      throw new Error(words.t('Cannot read {name}', { name: path.basename(String(p)) }));
-    }
-    if (!allowed.has(real)) throw new Error(words.t('That file was not one you chose, so it will not be opened'));
-  }
-}
-
-function mediaUrl(file) {
-  // Kept in the query rather than the path because a standard scheme
-  // normalises its path, and a Windows path or one containing ".." must
-  // survive the round trip byte for byte.
-  return `${MEDIA_SCHEME}://file/?p=${encodeURIComponent(file)}`;
-}
-
-/**
- * Answers the media scheme, with byte ranges, so a long file can be scrubbed.
- * Called once the app is ready. Exported so the window test registers the
- * same handler the app uses rather than a stand-in written to pass.
- */
-function serveMedia() {
-  // Nothing in this app wants a camera, a microphone, a notification or a
-  // location, so no request for one can be genuine.
-  session.defaultSession.setPermissionRequestHandler((_wc, perm, done) => done(perm === 'clipboard-sanitized-write'));   // only Copy skill's clipboard write; every other permission refused
-
-  protocol.handle(MEDIA_SCHEME, async (request) => {
-    const asked = new URL(request.url).searchParams.get('p');
-    if (!asked) return new Response('No file asked for', { status: 400 });
-
-    let file;
-    try {
-      file = fs.realpathSync(path.resolve(asked));
-    } catch (err) {
-      return new Response('Not found', { status: 404 });
-    }
-    if (!allowed.has(file)) return new Response('Not yours to read', { status: 403 });
-
-    const stat = await fsp.stat(file);
-    const type = MEDIA_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
-
-    // Chromium asks for ranges as soon as anyone drags a playhead, and a
-    // handler that answers 200 with the whole file every time makes scrubbing
-    // a long file feel broken.
-    let start = 0;
-    let end = stat.size - 1;
-    let status = 200;
-    const range = /^bytes=(\d*)-(\d*)$/.exec(String(request.headers.get('range') || '').trim());
-    if (range && (range[1] || range[2])) {
-      if (range[1]) {
-        start = Number(range[1]);
-        if (range[2]) end = Math.min(end, Number(range[2]));
-      } else {
-        start = Math.max(0, stat.size - Number(range[2]));
-      }
-      if (start > end || start >= stat.size) {
-        return new Response('Range not satisfiable', {
-          status: 416,
-          headers: { 'Content-Range': `bytes */${stat.size}` },
-        });
-      }
-      status = 206;
-    }
-
-    const headers = {
-      'Content-Type': type,
-      'Content-Length': String(end - start + 1),
-      'Accept-Ranges': 'bytes',
-      // Local files only, so there is nowhere for this to be cached to.
-      'Cache-Control': 'no-store',
-    };
-    if (status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${stat.size}`;
-
-    return new Response(Readable.toWeb(fs.createReadStream(file, { start, end })), { status, headers });
-  });
-}
+const MEDIA_SCHEME = 'justmp3-media';
+// Made here, as main loads: a scheme can only be registered before the app is ready.
+const { allowMedia, admit, requireAllowed, mediaUrl, serveMedia } = chosenFiles({
+  scheme: MEDIA_SCHEME,
+  types: {
+    '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+    '.ogg': 'audio/ogg', '.flac': 'audio/flac',
+  },
+  words,
+  clipboard: true, // only Copy skill's clipboard write
+});
 
 /* --- wiring ------------------------------------------------------------ */
 
@@ -238,18 +127,6 @@ const WINDOW_OPTIONS = {
     additionalArguments: ['--app-version=' + APP_VERSION],
   },
 };
-
-// A laptop at 1366x768 has about 728 pixels of height left for a window once
-// the taskbar (or the menu bar and Dock) is taken off, so the window, and its
-// minimum, are fitted to the work area of the screen it opens on.
-function fitToScreen(opts) {
-  const area = screen.getPrimaryDisplay().workAreaSize;
-  const fit = { ...opts };
-  for (const [key, side] of [['width', 'width'], ['height', 'height'], ['minWidth', 'width'], ['minHeight', 'height']]) {
-    if (typeof fit[key] === 'number') fit[key] = Math.min(fit[key], area[side]);
-  }
-  return fit;
-}
 
 /* --- ffmpeg ------------------------------------------------------------ */
 
@@ -341,18 +218,20 @@ function describePlan(planned) {
   };
 }
 
-function planFor(options) {
+async function planFor(options, ctl) {
   if (!looked) throw new Error(words.t('Nothing has been chosen yet.'));
   // In a flow every file goes into the flow's folder, never beside its original and never anywhere else.
   const inTheFlow = beltTurn && beltTurn.workDir;
   const chosen = inTheFlow ? { ...options, beside: false, output: inTheFlow, looseFiles: 'folder' } : { ...options };
   // The window keeps a chosen bitrate while FLAC or WAV is picked, which have none.
   if (plan.FORMATS[chosen.to] && plan.FORMATS[chosen.to].lossless) chosen.bitrate = null;
-  return engine.nativePaths(plan.buildPlan(looked.entries, plan.normaliseOptions(chosen), {
+  const { entries, caps } = looked;
+  return engine.nativePaths(await looked.done.answered((done) => plan.buildPlan(entries, plan.normaliseOptions(chosen), {
     exists: (p) => fs.existsSync(p),
     dirExists: (p) => fs.existsSync(p),
-    caps: looked.caps,
-  }));
+    done,
+    caps,
+  }), ctl));
 }
 
 /** The finished run, in the words and numbers the done card uses. */
@@ -370,6 +249,7 @@ function describeSummary(summary) {
     bytesOut: summary.bytesOut,
     outputRoots: summary.outputRoots || [],
     datesNote: summary.datesNote || '',
+    notes: [...(summary.lostNotes || []), summary.keptNote].filter(Boolean),
     exit: summary.exit,
     failures: (summary.failures || []).slice(0, 50).map((f) => ({
       name: path.basename(String(f.input)), message: f.message,
@@ -388,11 +268,7 @@ function registerHandlers({ argv = process.argv } = {}) {
   // takes, and once the person says Done or Skip the window closes itself (a test keeps it open).
   beltTurn = createTurn({
     app, ipcMain, tool: 'justmp3', argv,
-    admit: (paths) => {
-      const list = paths.filter((p) => typeof p === 'string');
-      allowMedia(list);
-      return list.filter((p) => { try { return allowed.has(fs.realpathSync(path.resolve(p))); } catch (err) { return false; } });
-    },
+    admit,
     getWindow: () => win,
     afterAnswer: () => { if (process.env.JUST_TEST_NO_WINDOW !== '1') setTimeout(() => app.quit(), 1500); },
   });
@@ -406,13 +282,9 @@ function registerHandlers({ argv = process.argv } = {}) {
 
   // Dropping a file is the same act of choosing as picking one, so it grants
   // the same permission. The paths can only have come from webUtils in the
-  // preload, and allowMedia drops anything that does not resolve on disk.
+  // preload, and admit drops anything that does not resolve on disk.
   ipcMain.handle('admit-dropped', async (_e, paths) => {
-    const list = (Array.isArray(paths) ? paths : [paths]).filter((p) => typeof p === 'string');
-    allowMedia(list);
-    const admitted = list.filter((p) => {
-      try { return allowed.has(fs.realpathSync(path.resolve(p))); } catch (err) { return false; }
-    });
+    const admitted = admit(paths);
     if (admitted.length) lastOpenDir = path.dirname(admitted[0]);
     return admitted;
   });
@@ -431,22 +303,7 @@ function registerHandlers({ argv = process.argv } = {}) {
   // The skill that ships with the app, for the start screen's Copy skill.
   ipcMain.handle('skill-text', () => fsp.readFile(path.join(__dirname, '..', 'agents', 'skills', 'justmp3', 'SKILL.md'), 'utf8'));
 
-  // The GPL wants its notices readable by whoever has the app, not just by
-  // whoever finds the repo, so they open in a local window of their own. Also
-  // a local file, also no network.
-  ipcMain.handle('open-licences', () => {
-    if (licenceWindow && !licenceWindow.isDestroyed()) return licenceWindow.focus();
-    licenceWindow = new BrowserWindow({
-      width: 720,
-      height: 680,
-      title: words.t('Licences and credits'),
-      ...frame(),
-      webPreferences: { contextIsolation: true, nodeIntegration: false },
-    });
-    dress(licenceWindow);
-    licenceWindow.setMenuBarVisibility(false);
-    licenceWindow.loadFile(path.join(__dirname, 'renderer', 'licenses.html'));
-  });
+  ipcMain.handle('open-licences', () => openLicences(path.join(__dirname, 'renderer', 'licenses.html'), words.t('Licences and credits')));
 
   /* --- Just MP3's own handlers ---------------------------------------- */
 
@@ -510,8 +367,9 @@ function registerHandlers({ argv = process.argv } = {}) {
       });
       if (running.stopped) { looked = null; return { mode: 'cancelled' }; }
 
-      looked = { paths: list, entries, bins, caps };
-      const planned = planFor({});
+      looked = { paths: list, entries, bins, caps, done: engine.doneCheck(bins, running) };
+      const planned = await planFor({});
+      if (running.stopped) { looked = null; return { mode: 'cancelled' }; }
       const described = describePlan(planned);
       const sounds = planned.counts.total - planned.counts.passedOver;
       if (!sounds) {
@@ -531,17 +389,19 @@ function registerHandlers({ argv = process.argv } = {}) {
 
   // Instant: the entries are already probed, so a change of format, quality
   // or place is only the planner run again.
-  ipcMain.handle('replan', (_e, options) => describePlan(planFor(options || {})));
+  ipcMain.handle('replan', async (_e, options) => describePlan(await planFor(options || {})));
 
   ipcMain.handle('convert', async (_e, options) => {
-    const planned = planFor(options || {});
-    if (!planned.counts.convert) throw new Error(words.t('There is nothing to convert.'));
-
-    running = engine.makeControl();
+    // Cancel is there from the first moment: looking at what is already done can take a while.
+    const ctl = running = engine.makeControl();
     let first = null;
     const written = [];
     try {
-      const summary = await engine.convert(looked.bins, planned, running, (ev) => {
+      const planned = await planFor(options || {}, ctl);
+      if (ctl.stopped) return { stopped: true, converted: 0, outputs: [] };
+      // Convert pressed again after a run: the summary says what was done before, as the command line does.
+      if (!planned.counts.convert && !planned.counts.outputExists) throw new Error(words.t('There is nothing to convert.'));
+      const summary = await engine.convert(looked.bins, planned, ctl, (ev) => {
         if (ev.type === 'file-done') { written.push(ev.output); if (!first) first = ev.output; }
         // In a flow the next step gets every file this one was given: a file already in the wanted
         // format is copied in as it is, and a copy a stopped run made earlier counts again.

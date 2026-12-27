@@ -32,9 +32,11 @@ test('1. an output that is already there is never replaced', async () => {
   fs.writeFileSync(path.join(out, 'a.mp3'), 'someone else made this');
   const { summary, events } = await go([root]);
   assert.equal(fs.readFileSync(path.join(out, 'a.mp3'), 'utf8'), 'someone else made this');
-  assert.equal(summary.outputExists, 1);
-  assert.equal(summary.converted, 1);
-  assert.deepEqual(events.filter((e) => e.type === 'file-skipped').map((e) => e.reason), ['output-exists']);
+  // It is not this tool's result of a.wav, so a.wav is converted under the next name.
+  assert.equal(summary.outputExists, 0);
+  assert.equal(summary.converted, 2);
+  assert.deepEqual(events.filter((e) => e.type === 'file-skipped'), []);
+  assert.equal(fs.existsSync(path.join(out, 'a 2.mp3')), true);
 });
 
 test('1. running the same thing twice leaves the first result alone', async () => {
@@ -63,8 +65,8 @@ test('1. an output that appears after planning is not written over either', asyn
   const events = [];
   const summary = await engine.convert(B, p, ctl, (e) => events.push(e));
   assert.equal(fs.readFileSync(p.items[0].output, 'utf8'), 'arrived late');
-  assert.equal(summary.converted, 0);
-  assert.equal(events.find((e) => e.type === 'file-skipped').reason, 'output-exists');
+  assert.equal(summary.converted, 1);
+  assert.equal(events.find((e) => e.type === 'file-done').output, path.join(path.dirname(p.items[0].output), 'a 2.mp3'));
 });
 
 test('1. an input is never written over, --beside and --again included', async () => {

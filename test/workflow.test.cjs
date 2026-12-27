@@ -68,10 +68,13 @@ test('the release published event is gone, since npm now follows in the same run
 test('each build fetches its own platform\'s ffmpeg, from the cache where it can, before the tests', () => {
   const b = job('build');
   assert.match(b, /actions\/cache@v4/);
-  assert.match(b, /key: ffmpeg-\$\{\{ matrix\.name \}\}-\$\{\{ hashFiles\('scripts\/fetch-ffmpeg\.mjs'\) \}\}/);
+  assert.match(b, /key: ffmpeg-\$\{\{ matrix\.name \}\}-\$\{\{ hashFiles\('scripts\/kit\/fetch-ffmpeg\.mjs'\) \}\}/);
   for (const flag of ['--mac', '--linux', '--win']) assert.match(b, new RegExp('ffmpeg: ' + flag));
   assert.ok(b.indexOf('npm run fetch-ffmpeg -- ${{ matrix.ffmpeg }}') < b.indexOf('run: npm test'));
   assert.doesNotMatch(code, /^  ffmpeg:$/m);
-  const fetch = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'fetch-ffmpeg.mjs'), 'utf8');
-  for (const flag of ['--mac', '--linux', '--win']) assert.ok(fetch.includes("'" + flag + "':"), flag);
+  // asked of the fetch script itself: a flag fetches that platform's builds and no other
+  const { wanted } = require('../scripts/kit/fetch-lib.cjs');
+  const fetches = (flag) => [...new Set(wanted([flag], 'none', 'none').map(([p]) => p))].join();
+  const platform = { '--mac': 'darwin', '--linux': 'linux', '--win': 'win32' };
+  for (const flag of ['--mac', '--linux', '--win']) assert.equal(fetches(flag), platform[flag], flag);
 });
